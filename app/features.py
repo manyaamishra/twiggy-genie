@@ -1,9 +1,19 @@
 """Why-not swaps and group planning. Safety comes from core.unsafe, so it is never relaxed."""
 from . import core
 
+def find_dish(u, name):
+    """A dish id, or a name looked up in the user's city. Blocked dishes count too: that is the point."""
+    if name in core.DISHES:
+        return core.DISHES[name]
+    q = name.strip().lower()
+    local = [d for d in core.DISHES.values() if core.RESTAURANTS[d["restaurant_id"]]["city"] == u["city"]]
+    hits = [d for d in local if d["name"].lower() == q] or [d for d in local if q and q in d["name"].lower()]
+    if not hits:
+        raise ValueError(f"No dish called '{name}' in {u['city']}")
+    return min(hits, key=lambda d: (not core.unsafe(u, d), len(d["name"])))  # prefer the blocked one asked about
+
 def why_not(u, dish_id):
-    if not (d := core.DISHES.get(dish_id)):
-        raise ValueError("Unknown dish")
+    d = find_dish(u, dish_id)
     home = core.RESTAURANTS[d["restaurant_id"]]
     reason = core.unsafe(u, d)
     if not reason and (home["city"] != u["city"] or not core.is_open(home)):
@@ -19,7 +29,7 @@ def why_not(u, dish_id):
     if reason:
         for r in core.RESTAURANTS.values():
             if r["city"] == u["city"] and core.is_open(r):
-                swaps += [{**x, "restaurant_id": r["id"]} for x in core.menu(u, r["id"])]
+                swaps += [{**x, "restaurant_id": r["id"], "restaurant": r["name"]} for x in core.menu(u, r["id"])]
     return {"dish": d["name"], "blocked": bool(reason), "reason": reason or "You can order this",
             "swaps": sorted(swaps, key=closeness, reverse=True)[:3]}
 

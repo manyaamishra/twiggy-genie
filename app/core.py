@@ -95,7 +95,8 @@ def eta(u, r, prep):
 
 def view(u, d):  # whitelist of fields: free-text descriptions never reach any LLM
     r = RESTAURANTS[d["restaurant_id"]]
-    return {"dish_id": d["id"], "name": d["name"], "price": d["price"], "spice_level": d["spice_level"],
+    return {"dish_id": d["id"], "name": d["name"], "restaurant": r["name"], "price": d["price"],
+            "veg_type": d["veg_type"], "spice_level": d["spice_level"],
             "rating": d["rating"], "eta_minutes": eta(u, r, d["prep_minutes"])}
 
 def menu(u, rid):

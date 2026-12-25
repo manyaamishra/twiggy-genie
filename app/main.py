@@ -5,7 +5,7 @@ from starlette.responses import JSONResponse
 from . import core, features, rest
 
 class Dish(BaseModel):
-    dish_id: str; name: str; price: int; spice_level: int; rating: float; eta_minutes: int
+    dish_id: str; name: str; restaurant: str; veg_type: str; price: int; spice_level: int; rating: float; eta_minutes: int
 class Item(Dish):
     quantity: int
 class Restaurant(BaseModel):
@@ -81,7 +81,7 @@ class Plan(BaseModel):
 
 @mcp.tool()
 def why_not(ctx: Context, dish_id: str) -> WhyNot:
-    """Explain why a dish is blocked for this user and offer the closest safe swaps."""
+    """Explain why a dish is blocked for this user and offer the closest safe swaps. dish_id may also be a dish name."""
     return features.why_not(me(ctx), dish_id)
 
 @mcp.tool()
