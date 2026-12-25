@@ -1,7 +1,9 @@
 """Commerce REST API for the web app. Thin wrappers over core, so every guardrail still applies."""
 import json
-from starlette.responses import JSONResponse
-from . import core, features
+from pathlib import Path
+from starlette.concurrency import run_in_threadpool
+from starlette.responses import FileResponse, JSONResponse
+from . import agent, core, features
 
 def route(mcp, path, method, auth=True):
     """Registers fn at path. Parses JSON, checks the Bearer token, turns ValueError into a 400."""
@@ -17,7 +19,9 @@ def route(mcp, path, method, auth=True):
                 if not isinstance(body, dict):
                     raise ValueError("Body must be a JSON object")
                 args = {"body": body, "q": request.query_params, **request.path_params}
-                return JSONResponse(fn(u, token, **args) if auth else fn(**args))
+                # a thread, so a slow AI reply does not freeze other users' requests
+                result = await (run_in_threadpool(fn, u, token, **args) if auth else run_in_threadpool(fn, **args))
+                return JSONResponse(result)
             except json.JSONDecodeError:
                 return JSONResponse({"error": "Body must be JSON"}, 400)
             except (ValueError, TypeError, KeyError) as e:
@@ -93,3 +97,25 @@ def register(mcp):
     @route(mcp, "/api/dishes/{did}/why-not", "GET")
     def why_not(u, token, body, q, did):
         return features.why_not(u, did)
+
+    @route(mcp, "/api/chat", "POST")
+    def chat(u, token, body, q):
+        text = str(body.get("message", "")).strip()
+        if not 0 < len(text) <= 1000:
+            raise ValueError("Message must be 1 to 1000 characters")
+        return agent.chat(u, text)
+
+    @route(mcp, "/api/chat", "GET")
+    def history(u, token, body, q):
+        return agent.history(u)
+
+    @route(mcp, "/api/chat/reset", "POST")
+    def reset(u, token, body, q):
+        agent.reset(u)
+        return {"ok": True}
+
+    page = Path(__file__).parent / "static" / "index.html"
+
+    @mcp.custom_route("/", methods=["GET"])
+    async def home(request):
+        return FileResponse(page)

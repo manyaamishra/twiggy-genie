@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  :root { --ink:#1d2321; --muted:#66706b; --line:#e3e6e1; --bg:#f6f5f0; --card:#fff;
+          --brand:#1f7a4d; --brand-soft:#e5f2ea; --warn:#9a5b00; --warn-soft:#fff3dc; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  button, input, select { font:inherit; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:7px 12px; }
+  button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .hidden { display:none !important; }
+  .muted { color:var(--muted); font-size:13px; }
+  .error { color:var(--bad); font-size:13px; min-height:18px; }
+
+  /* login */
+  #auth { max-width:400px; margin:8vh auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:28px; }
+  #auth h1 { margin:0 0 4px; font-size:24px; }
+  .tabs { display:flex; gap:6px; margin:18px 0; }
+  .tabs button { flex:1; }
+  .tabs button.on { background:var(--brand-soft); border-color:var(--brand); color:var(--brand); font-weight:600; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  #auth input:not([type=checkbox]), #auth select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .checks { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .checks label { display:flex; gap:5px; align-items:center; margin:0; color:var(--ink); font-size:14px; }
+  #auth .primary { width:100%; margin-top:18px; padding:10px; }
+
+  /* app */
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; }
+  header .grow { flex:1; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:16px; padding:16px 20px; max-width:1200px; margin:auto; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:16px; }
+  .panel h2 { font-size:14px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+
+  #chat { display:flex; flex-direction:column; height:calc(100vh - 100px); min-height:480px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  #log { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:80%; padding:9px 13px; border-radius:14px; white-space:pre-wrap; }
+  .msg.user { align-self:flex-end; background:var(--brand); color:#fff; border-bottom-right-radius:4px; }
+  .msg.bot { align-self:flex-start; background:#f0f1ee; border-bottom-left-radius:4px; }
+  .msg.typing { color:var(--muted); font-style:italic; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 10px; }
+  .chips button { font-size:13px; border-radius:999px; background:var(--brand-soft); border-color:transparent; color:var(--brand); }
+  form#ask { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  form#ask input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:10px; }
+  #mic.on { background:var(--bad); color:#fff; border-color:var(--bad); }
+
+  .confirm { align-self:flex-start; width:min(380px,90%); border:2px solid var(--brand); border-radius:12px; padding:12px 14px; background:#fff; }
+  .confirm .title { font-weight:700; margin-bottom:6px; }
+  .row { display:flex; justify-content:space-between; gap:10px; padding:3px 0; }
+  .row.total { border-top:1px solid var(--line); margin-top:6px; padding-top:8px; font-weight:700; }
+  .warn { background:var(--warn-soft); color:var(--warn); border-radius:8px; padding:6px 9px; font-size:13px; margin-top:8px; }
+  .actions { display:flex; gap:8px; margin-top:10px; }
+
+  .item { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); }
+  .item .name { flex:1; }
+  .qty button { padding:1px 8px; }
+  .status { font-size:12px; padding:2px 8px; border-radius:999px; background:var(--brand-soft); color:var(--brand); }
+  details.turn { border-top:1px solid var(--line); padding:6px 0; font-size:13px; }
+  details.turn summary { cursor:pointer; color:var(--muted); }
+  .call { margin:6px 0 0; }
+  .call pre { margin:3px 0 0; white-space:pre-wrap; word-break:break-word; background:#f6f6f3; padding:6px; border-radius:6px; font-size:12px; max-height:140px; overflow:auto; }
+  .ok { color:var(--brand); } .no { color:var(--bad); }
+</style>
+</head>
+<body>
+
+<section id="auth" class="hidden">
+  <h1>Twiggy Genie</h1>
+  <div class="muted">Order food by chatting. Your diet and allergies are enforced on every order.</div>
+  <div class="tabs"><button id="tab-login" class="on" type="button">Log in</button><button id="tab-signup" type="button">Sign up</button></div>
+  <form id="auth-form">
+    <label for="email">Email</label><input id="email" type="email" required autocomplete="email">
+    <label for="password">Password (8+ characters)</label><input id="password" type="password" required minlength="8" autocomplete="current-password">
+    <div id="signup-fields" class="hidden">
+      <label for="diet">Diet</label>
+      <select id="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option>
+        <option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select>
+      <label for="city">City</label>
+      <select id="city"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option>
+        <option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select>
+      <label>Allergies</label>
+      <div class="checks" id="allergens"></div>
+      <label for="budget">Usual budget per order, ₹ (optional)</label><input id="budget" type="number" min="1">
+    </div>
+    <button class="primary" type="submit" id="auth-submit">Log in</button>
+    <div class="error" id="auth-error"></div>
+  </form>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <h1>Twiggy Genie</h1>
+    <span class="muted grow" id="profile"></span>
+    <button id="speak" type="button" title="Read replies aloud">🔇 Voice off</button>
+    <button id="new-chat" type="button">New chat</button>
+    <button id="logout" type="button">Log out</button>
+  </header>
+  <main>
+    <div id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form id="ask">
+        <button id="mic" type="button" title="Speak" class="hidden">🎤</button>
+        <input id="text" placeholder="e.g. something spicy under ₹300, veg" autocomplete="off" maxlength="1000">
+        <button class="primary" id="send">Send</button>
+      </form>
+    </div>
+    <aside>
+      <div class="panel"><h2>Cart</h2><div id="cart"></div></div>
+      <div class="panel"><h2>Your orders</h2><div id="orders" class="muted">No orders yet.</div></div>
+      <div class="panel"><h2>Under the hood</h2><div class="muted">Every tool Genie called, and what came back.</div><div id="trace"></div></div>
+    </aside>
+  </main>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
+let token = localStorage.getItem("genie_token"), me = null, mode = "login";
+
+function el(tag, cls, text) {  // text always goes in as plain text, never HTML
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+async function api(path, { body, method } = {}) {
+  const r = await fetch(path, {
+    method: method || (body ? "POST" : "GET"),
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { signOut(); throw new Error("Please log in again"); }
+  if (!r.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+
+/* ---------- login and signup ---------- */
+for (const a of ["dairy", "gluten", "peanut", "tree_nut", "soy", "egg", "shellfish"]) {
+  const l = el("label"), c = el("input");
+  c.type = "checkbox"; c.value = a;
+  l.append(c, a.replace("_", " "));
+  $("#allergens").append(l);
+}
+function setMode(m) {
+  mode = m;
+  $("#tab-login").classList.toggle("on", m === "login");
+  $("#tab-signup").classList.toggle("on", m === "signup");
+  $("#signup-fields").classList.toggle("hidden", m === "login");
+  $("#auth-submit").textContent = m === "login" ? "Log in" : "Create account";
+  $("#password").autocomplete = m === "login" ? "current-password" : "new-password";
+  $("#auth-error").textContent = "";
+}
+$("#tab-login").onclick = () => setMode("login");
+$("#tab-signup").onclick = () => setMode("signup");
+$("#auth-form").onsubmit = async e => {
+  e.preventDefault();
+  const body = { email: $("#email").value, password: $("#password").value };
+  if (mode === "signup") Object.assign(body, {
+    diet: $("#diet").value, city: $("#city").value,
+    allergens: [...document.querySelectorAll("#allergens input:checked")].map(c => c.value),
+    budget: $("#budget").value ? parseInt($("#budget").value, 10) : null,
+  });
+  try {
+    token = (await api("/api/" + mode, { body })).token;
+    localStorage.setItem("genie_token", token);
+    await start();
+  } catch (err) { $("#auth-error").textContent = err.message; }
+};
+function signOut() {
+  token = null; localStorage.removeItem("genie_token");
+  $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden");
+}
+$("#logout").onclick = async () => { await api("/api/logout", { method: "POST" }).catch(() => {}); signOut(); };
+
+/* ---------- chat ---------- */
+function addMsg(role, text) {
+  const m = el("div", "msg " + role, text);
+  $("#log").append(m);
+  m.scrollIntoView({ block: "end" });
+  return m;
+}
+const CHIPS = ["Something spicy under ₹300, in 30 minutes", "Why can't I have paneer tikka?",
+  "Dinner for me, Aisha (Jain) and Neha (no dairy)", "Kuch meetha bhejo under 150"];
+for (const c of CHIPS) {
+  const b = el("button", "", c); b.type = "button";
+  b.onclick = () => send(c);
+  $("#chips").append(b);
+}
+$("#ask").onsubmit = e => { e.preventDefault(); send($("#text").value); };
+
+async function send(text) {
+  text = text.trim();
+  if (!text) return;
+  $("#text").value = ""; $("#send").disabled = true; $("#chips").classList.add("hidden");
+  addMsg("user", text);
+  const wait = addMsg("bot typing", "Genie is thinking…");
+  try {
+    const r = await api("/api/chat", { body: { message: text } });
+    wait.remove();
+    addMsg("bot", r.reply);
+    speak(r.reply);
+    if (r.preview) addConfirm(r.preview);
+    showTrace(r);
+    renderCart(r.cart);
+  } catch (err) {
+    wait.remove();
+    addMsg("bot", "⚠️ " + err.message);
+  }
+  $("#send").disabled = false; $("#text").focus();
+}
+$("#new-chat").onclick = async () => {
+  await api("/api/chat/reset", { method: "POST" });
+  $("#log").replaceChildren(); $("#trace").replaceChildren(); $("#chips").classList.remove("hidden");
+  addMsg("bot", "New chat. What are you hungry for?");
+};
+
+/* ---------- the human "Yes": the only way an order gets placed ---------- */
+function addConfirm(p) {
+  const card = el("div", "confirm");
+  card.append(el("div", "title", "Confirm your order"));
+  if (p.items[0]) card.append(el("div", "muted", p.items[0].restaurant + " · about " + Math.max(...p.items.map(i => i.eta_minutes)) + " min"));
+  for (const i of p.items) {
+    const row = el("div", "row");
+    row.append(el("span", "", i.quantity + " × " + i.name), el("span", "", rupees(i.price * i.quantity)));
+    card.append(row);
+  }
+  const total = el("div", "row total");
+  total.append(el("span", "", "Total"), el("span", "", rupees(p.total)));
+  card.append(total);
+  if (p.over_default_budget) card.append(el("div", "warn", "This is above your usual budget of " + rupees(me.budget) + "."));
+  if (p.needs_extra_confirmation) card.append(el("div", "warn", "Over ₹2,000: you'll be asked to confirm twice."));
+  const msg = el("div", "error"), actions = el("div", "actions");
+  const yes = el("button", "primary", "Yes, place order"), no = el("button", "", "No");
+  let sure = false;
+  yes.onclick = async () => {
+    if (p.needs_extra_confirmation && !sure) {
+      sure = true; yes.textContent = "Yes, I'm sure: pay " + rupees(p.total); return;
+    }
+    yes.disabled = no.disabled = true;
+    try {
+      const o = await api("/api/orders", { body: { confirmation_id: p.confirmation_id, confirmed_above_2000: sure } });
+      card.replaceChildren(el("div", "title", "✅ Order placed"), el("div", "muted", "Order " + o.order_id + " · " + rupees(o.total)));
+      refresh();
+    } catch (err) {
+      msg.textContent = err.message;
+      const again = el("button", "", "Show updated order");
+      again.onclick = async () => {
+        try { const p2 = await api("/api/orders/preview", { body: {} }); card.remove(); addConfirm(p2); }
+        catch (e2) { msg.textContent = e2.message; }
+      };
+      actions.replaceChildren(again);
+    }
+  };
+  no.onclick = () => card.replaceChildren(el("div", "muted", "Not ordered. Your cart is still saved."));
+  actions.append(yes, no);
+  card.append(actions, msg);
+  $("#log").append(card);
+  card.scrollIntoView({ block: "end" });
+}
+
+/* ---------- side panels ---------- */
+function renderCart(c) {
+  const box = $("#cart");
+  if (!c.items.length) { box.replaceChildren(el("div", "muted", "Empty. Ask Genie for something!")); return; }
+  box.replaceChildren(el("div", "muted", c.items[0].restaurant));
+  for (const i of c.items) {
+    const row = el("div", "item"), qty = el("span", "qty");
+    const minus = el("button", "", "−"), plus = el("button", "", "+");
+    minus.onclick = () => setQty(i.dish_id, i.quantity - 1);
+    plus.onclick = () => setQty(i.dish_id, i.quantity + 1);
+    qty.append(minus, " " + i.quantity + " ", plus);
+    row.append(el("span", "name", i.name), qty, el("span", "", rupees(i.price * i.quantity)));
+    box.append(row);
+  }
+  const total = el("div", "row total");
+  total.append(el("span", "", "Total"), el("span", "", rupees(c.total)));
+  const go = el("button", "primary", "Review & order");
+  go.style.width = "100%"; go.style.marginTop = "8px";
+  go.onclick = async () => {
+    try { addConfirm(await api("/api/orders/preview", { body: {} })); } catch (e) { addMsg("bot", "⚠️ " + e.message); }
+  };
+  box.append(total, go);
+}
+async function setQty(id, q) {
+  try { renderCart(await api("/api/cart", { body: { dish_id: id, quantity: q } })); }
+  catch (e) { addMsg("bot", "⚠️ " + e.message); }
+}
+async function renderOrders() {
+  const list = await api("/api/orders"), box = $("#orders");
+  if (!list.length) { box.replaceChildren(el("span", "", "No orders yet.")); return; }
+  box.replaceChildren();
+  for (const o of list.slice(0, 5)) {
+    const row = el("div", "item");
+    row.append(el("span", "name", o.order_id + " · " + rupees(o.total)), el("span", "status", o.status.replaceAll("_", " ").toLowerCase()));
+    if (["PLACED", "ACCEPTED"].includes(o.status)) {
+      const x = el("button", "", "Cancel");
+      x.onclick = async () => { await api("/api/orders/" + o.order_id + "/cancel", { method: "POST" }).catch(e => addMsg("bot", "⚠️ " + e.message)); renderOrders(); };
+      row.append(x);
+    }
+    box.append(row);
+  }
+}
+function showTrace(r) {
+  const d = el("details", "turn");
+  d.append(el("summary", "", r.trace.length + " tool call(s) · " + (r.ms / 1000).toFixed(1) + " s · " + r.tokens + " tokens"));
+  for (const t of r.trace) {
+    const c = el("div", "call");
+    c.append(el("span", t.ok ? "ok" : "no", t.ok ? "✓ " : "✗ "), t.tool + " " + JSON.stringify(t.args));
+    c.append(el("pre", "", t.result));
+    d.append(c);
+  }
+  $("#trace").prepend(d);
+}
+async function refresh() {
+  renderCart(await api("/api/cart"));
+  renderOrders();
+}
+
+/* ---------- voice (Chrome and Edge) ---------- */
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Rec) {
+  const rec = new Rec(); rec.lang = "en-IN"; rec.interimResults = false;
+  $("#mic").classList.remove("hidden");
+  $("#mic").onclick = () => { try { rec.start(); $("#mic").classList.add("on"); } catch {} };
+  rec.onresult = e => send(e.results[0][0].transcript);
+  rec.onend = () => $("#mic").classList.remove("on");
+}
+let voice = localStorage.getItem("genie_voice") === "on";
+const showVoice = () => $("#speak").textContent = voice ? "🔊 Voice on" : "🔇 Voice off";
+$("#speak").onclick = () => { voice = !voice; localStorage.setItem("genie_voice", voice ? "on" : "off"); showVoice(); speechSynthesis.cancel(); };
+function speak(text) {
+  if (!voice || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-IN";
+  speechSynthesis.speak(u);
+}
+showVoice();
+
+/* ---------- start ---------- */
+async function start() {
+  try { me = await api("/api/me"); } catch { signOut(); return; }
+  $("#profile").textContent = [me.email, me.diet, me.city, me.allergens.length ? "no " + me.allergens.join(", ").replaceAll("_", " ") : ""]
+    .filter(Boolean).join(" · ");
+  $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#log").replaceChildren();
+  const past = await api("/api/chat");
+  for (const m of past) addMsg(m.role === "user" ? "user" : "bot", m.content);
+  if (!past.length) addMsg("bot", "Hi! I'm Genie. Tell me what you feel like eating — I'll only show food that fits your diet and allergies.");
+  else $("#chips").classList.add("hidden");
+  refresh();
+}
+setInterval(() => { if (token && me) renderOrders().catch(() => {}); }, 15000);
+token ? start() : $("#auth").classList.remove("hidden");
+</script>
+</body>
+</html>
