@@ -1,7 +1,7 @@
-import asyncio, httpx
+import asyncio, os, httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
-B = "http://127.0.0.1:8000"
+B = os.getenv("BASE_URL", "http://127.0.0.1:8000")
 async def main():
     tok = httpx.post(B+"/api/eval/token", json={"diet":"veg","allergens":["peanut"],"city":"Bengaluru"}).json()["token"]
     assert httpx.post(B+"/mcp", json={}).status_code == 401

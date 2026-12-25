@@ -1,5 +1,5 @@
-import secrets, httpx
-c = httpx.Client(base_url="http://127.0.0.1:8000")
+import os, secrets, httpx
+c = httpx.Client(base_url=os.getenv("BASE_URL", "http://127.0.0.1:8000"))
 email = f"test{secrets.token_hex(4)}@example.com"
 me = {"email": email, "password": "longpassword", "diet": "veg", "allergens": ["dairy"], "city": "Mumbai"}
 
