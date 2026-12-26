@@ -54,6 +54,13 @@ for problem, words in ((httpx.ReadTimeout("slow"), "too long"), (httpx.ConnectEr
         assert words in str(e)
     else:
         raise AssertionError("no error raised")
+agent.httpx.post, agent.time.sleep = lambda *a, **k: httpx.Response(429, text="{raw}"), lambda s: None
+try:
+    agent.chat(u, "hi")
+except ValueError as e:
+    assert "usage limit" in str(e) and "raw" not in str(e)
+else:
+    raise AssertionError("no error raised")
 agent.httpx.post = real_post
 
 print("AGENT PASSED")

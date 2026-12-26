@@ -120,6 +120,8 @@ def llm(messages, deadline):
         if r.status_code in (429, 500, 502, 503) and attempt < 2:
             time.sleep(max(0, min(5 * (attempt + 1), deadline - time.time())))  # free tiers have rate limits
             continue
+        if r.status_code == 429:
+            raise ValueError("The AI service's usage limit is reached. Please try again in a few minutes")
         if r.status_code != 200:
             raise ValueError(f"AI service error {r.status_code}: {r.text[:200]}")
         return r.json()
