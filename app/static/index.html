@@ -217,6 +217,7 @@ async function send(text) {
   } catch (err) {
     wait.remove();
     addMsg("bot", "⚠️ " + err.message);
+    if (token) refresh().catch(() => {});  // Genie may have changed the cart before it failed
   }
   $("#send").disabled = false; $("#text").focus();
 }

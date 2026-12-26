@@ -1,6 +1,7 @@
 """Group planning through the chat agent's tool. Needs no server and no AI key."""
 import json, os
 os.environ["DB_PATH"] = ":memory:"
+import httpx
 from app import agent, core
 
 u = {"id": 1, "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 400}
@@ -32,5 +33,20 @@ out = agent.chat(u, "Dinner for me and Neha, no dairy")
 agent.llm = real_llm
 assert out["reply"] == "Here is a plan."
 assert [p["name"] for p in out["checked_for"]] == ["You", "Neha"] and out["checked_for"][1]["allergens"] == ["dairy"]
+
+# a slow or unreachable AI gives a clear error, not a crash
+os.environ["LLM_API_KEY"] = "test"
+real_post = agent.httpx.post
+for problem, words in ((httpx.ReadTimeout("slow"), "too long"), (httpx.ConnectError("down"), "Could not reach")):
+    def fail(*a, **k):
+        raise problem
+    agent.httpx.post = fail
+    try:
+        agent.chat(u, "hi")
+    except ValueError as e:
+        assert words in str(e)
+    else:
+        raise AssertionError("no error raised")
+agent.httpx.post = real_post
 
 print("AGENT PASSED")
