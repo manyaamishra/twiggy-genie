@@ -1,0 +1,77 @@
+# Twiggy Genie
+
+Order food by chatting. Genie finds dishes, fills your cart and plans group meals, in English, Hindi or Hinglish. The code, not the AI, enforces your diet and allergies.
+
+This is a demo: restaurants, orders and delivery are simulated, and no payment is taken.
+
+## Run it
+
+You need Python 3.10 or newer.
+
+```
+git clone https://github.com/manyaamishra/twiggy-genie.git
+cd twiggy-genie
+python -m pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` and paste in an AI key. A Gemini key is free at https://aistudio.google.com/apikey. Groq and OpenRouter also work; `.env.example` shows how.
+
+```
+python -m uvicorn app.main:app --port 8000
+```
+
+Open http://127.0.0.1:8000 and sign up. The microphone button needs Chrome or Edge.
+
+## Try saying
+
+- Something spicy under ₹300, in 30 minutes
+- Why can't I have paneer tikka?
+- Dinner for me, Aisha (Jain) and Neha (no dairy)
+- Kuch meetha bhejo under 150
+
+## What keeps you safe
+
+- **Diet and allergies:** unsafe dishes are left out of searches and menus, and refused by the cart.
+- **Only you can order in the web app:** Genie has no tool that places an order. You tap Yes on the order card.
+- **Changed carts:** a confirmation works once, expires after 5 minutes, and stops working if the cart changes.
+- **Large orders:** anything over ₹2,000 needs a second confirmation.
+- **Group orders:** your restrictions come from your profile. Your friends' come from what you type, so read the "Checked for" box before ordering.
+
+Dish data is made up. Do not rely on it for a real allergy.
+
+## How it fits together
+
+| File | What it does |
+| --- | --- |
+| `app/core.py` | Every rule: accounts, safety checks, cart, orders |
+| `app/features.py` | "Why not" swaps and group planning |
+| `app/agent.py` | The chat agent and its tools |
+| `app/rest.py` | REST API and web page routes |
+| `app/main.py` | MCP server, and the app's entry point |
+| `app/static/index.html` | The web page |
+| `data/` | Restaurants and dishes |
+
+Other AI apps can connect to the MCP server at `/mcp` with an `Authorization: Bearer <token>` header. Unlike the web chat, it does have a `place_order` tool, which needs a valid confirmation id. The connected app is responsible for asking you first.
+
+## Settings
+
+Set these in `.env`:
+
+| Name | Default | Meaning |
+| --- | --- | --- |
+| `LLM_API_KEY` | none | Your AI key (needed for chat) |
+| `LLM_BASE_URL` | Gemini | Any service that uses the OpenAI chat format |
+| `LLM_MODEL` | `gemini-2.5-flash` | Model name |
+| `DB_PATH` | `twiggy.db` | Where accounts and orders are stored |
+| `ENFORCE_HOURS` | off | Set to `1` to respect restaurant opening hours |
+| `STAGE_SECONDS` | `60` | Seconds between simulated delivery steps |
+
+## Test it
+
+```
+python run_tests.py
+```
+
+This uses a temporary server and database. It needs no AI key and leaves your own data alone.
+
+Before putting this online, remove `/api/eval/token` from `app/rest.py`: it creates test accounts without a password.
