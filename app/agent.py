@@ -64,8 +64,19 @@ def group(u, a):
     return {"checked_for": [{k: p[k] for k in ("name", "diet", "allergens")} for p in people],
             "plans": features.group_plan(u, people)}
 
+def search(u, a):
+    """An empty result tempts the AI to invent dishes, so it always gets real ones to offer instead."""
+    if found := core.search(u, **a):
+        return found
+    rest = {k: v for k, v in a.items() if k != "query"}
+    for word in [w for w in str(a.get("query", "")).split() if len(w) > 2] + [""]:
+        if similar := core.search(u, word, **rest):
+            break
+    return {"results": [], "note": "Nothing matched. Say so. You may offer only the dishes listed in alternatives, "
+            "with their exact names, restaurants and prices.", "alternatives": similar[:4]}
+
 RUN = {
-    "search_restaurants": lambda u, a: core.search(u, **a),
+    "search_restaurants": search,
     "get_menu": lambda u, a: core.menu(u, a["restaurant_id"]),
     "add_to_cart": lambda u, a: core.add_to_cart(u, a["dish_id"], int(a.get("quantity", 1))),
     "view_cart": lambda u, a: core.cart(u),

@@ -25,6 +25,13 @@ for bad in ({"name": "Neha", "diet": "veg"}, {**neha, "allergens": ["mustard"]})
     except ValueError:
         continue
     raise AssertionError(f"accepted {bad}")
+# nothing found: only real, safe dishes are offered instead
+for query, expected in (("paneer tikka", "paneer"), ("chicken biryani", "")):
+    r = agent.RUN["search_restaurants"](u, {"query": query})
+    assert r["results"] == [] and r["alternatives"]
+    for d in (d for x in r["alternatives"] for d in x["dishes"]):
+        assert expected in (d["name"] + d["restaurant"]).lower() and not core.unsafe(u, core.DISHES[d["dish_id"]])
+
 # the page is told who the plan was checked for
 call = {"id": "c1", "function": {"name": "plan_group_order", "arguments": json.dumps({"friends": [neha]})}}
 replies = iter([{"content": "", "tool_calls": [call]}, {"content": "Here is a plan."}])

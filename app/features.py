@@ -9,7 +9,8 @@ def find_dish(u, name):
     local = [d for d in core.DISHES.values() if core.RESTAURANTS[d["restaurant_id"]]["city"] == u["city"]]
     hits = [d for d in local if d["name"].lower() == q] or [d for d in local if q and q in d["name"].lower()]
     if not hits:
-        raise ValueError(f"No dish called '{name}' in {u['city']}")
+        raise ValueError(f"No restaurant in {u['city']} has a dish called '{name}'. It is missing from the menus, "
+                         "not blocked by the user's diet. Restaurant names do not show what they serve")
     return min(hits, key=lambda d: (not core.unsafe(u, d), len(d["name"])))  # prefer the blocked one asked about
 
 def why_not(u, dish_id):
