@@ -1,5 +1,5 @@
 """All business rules live here. REST, MCP and the agent call these, so none can skip a guardrail."""
-import hashlib, json, math, os, secrets, sqlite3, time
+import hashlib, json, math, os, secrets, sqlite3, threading, time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -12,8 +12,14 @@ for c in {r["city"] for r in RESTAURANTS.values()}:
     rs = [r for r in RESTAURANTS.values() if r["city"] == c]
     CITY[c] = (sum(r["lat"] for r in rs) / len(rs), sum(r["lng"] for r in rs) / len(rs))
 
-db = sqlite3.connect(os.getenv("DB_PATH", "twiggy.db"), check_same_thread=False, isolation_level=None)
-db.executescript("""
+class Database(threading.local):
+    """One connection per thread. Sharing one mixes up results, which could log a user in as someone else."""
+    def __init__(self):
+        self.conn = sqlite3.connect(os.getenv("DB_PATH", "twiggy.db"), timeout=30, isolation_level=None)
+        self.execute = self.conn.execute
+
+db = Database()
+db.conn.executescript("""
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE, pw_hash TEXT, profile TEXT);
 CREATE TABLE IF NOT EXISTS tokens(token_hash TEXT PRIMARY KEY, user_id INTEGER);
 CREATE TABLE IF NOT EXISTS carts(user_id INTEGER, dish_id TEXT, qty INTEGER, PRIMARY KEY(user_id,dish_id));
