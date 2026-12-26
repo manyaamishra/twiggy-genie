@@ -1,5 +1,5 @@
 """Group planning through the chat agent's tool. Needs no server and no AI key."""
-import os
+import json, os
 os.environ["DB_PATH"] = ":memory:"
 from app import agent, core
 
@@ -24,4 +24,13 @@ for bad in ({"name": "Neha", "diet": "veg"}, {**neha, "allergens": ["mustard"]})
     except ValueError:
         continue
     raise AssertionError(f"accepted {bad}")
+# the page is told who the plan was checked for
+call = {"id": "c1", "function": {"name": "plan_group_order", "arguments": json.dumps({"friends": [neha]})}}
+replies = iter([{"content": "", "tool_calls": [call]}, {"content": "Here is a plan."}])
+real_llm, agent.llm = agent.llm, lambda *a: {"choices": [{"message": next(replies)}]}
+out = agent.chat(u, "Dinner for me and Neha, no dairy")
+agent.llm = real_llm
+assert out["reply"] == "Here is a plan."
+assert [p["name"] for p in out["checked_for"]] == ["You", "Neha"] and out["checked_for"][1]["allergens"] == ["dairy"]
+
 print("AGENT PASSED")

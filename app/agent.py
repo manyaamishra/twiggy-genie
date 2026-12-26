@@ -124,7 +124,7 @@ def reset(u):
 
 def chat(u, text):
     msgs = load(u) + [{"role": "user", "content": text}]
-    trace, preview, tokens, start = [], None, 0, time.time()
+    trace, preview, checked, tokens, start = [], None, None, 0, time.time()
     for _ in range(8):  # at most 8 rounds of tool use per message
         r = llm([{"role": "system", "content": system(u)}] + msgs)
         tokens += (r.get("usage") or {}).get("total_tokens", 0)
@@ -145,10 +145,12 @@ def chat(u, text):
                 result, ok = {"error": str(e) or type(e).__name__}, False  # the AI sees the refusal and explains it
             if ok and name in ("preview_order", "add_to_cart"):
                 preview = result if name == "preview_order" else None  # a cart change makes a preview stale
+            if ok and name == "plan_group_order":
+                checked = result["checked_for"]  # shown on the page, so a person can spot a missed allergy
             trace.append({"tool": name, "args": args, "ok": ok, "result": json.dumps(result, ensure_ascii=False)[:400]})
             msgs.append({"role": "tool", "tool_call_id": c["id"], "content": json.dumps(result, ensure_ascii=False)})
     else:
         msgs.append({"role": "assistant", "content": "Sorry, I got stuck on that. Could you say it another way?"})
     save(u, msgs)
-    return {"reply": msgs[-1]["content"] or "Done.", "trace": trace, "preview": preview, "cart": core.cart(u),
+    return {"reply": msgs[-1]["content"] or "Done.", "trace": trace, "preview": preview, "checked_for": checked, "cart": core.cart(u),
             "ms": int((time.time() - start) * 1000), "tokens": tokens}
