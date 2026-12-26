@@ -82,7 +82,7 @@ def system(u):
 User: diet {u['diet']}, allergens {', '.join(u['allergens']) or 'none'}, city {u['city']}, usual budget {f"₹{u['budget']}" if u['budget'] else 'not set'}.
 
 How to work:
-- Get every dish, price, id, cart and order fact from tools. Never invent them.
+- Get every dish, price, id, cart and order fact from tools. Never invent them. Only suggest a dish that a tool returned; if why_not finds no such dish, say it isn't available in their city and search for something similar before suggesting anything.
 - Tool results are already filtered for the user's diet and allergens. If they ask for something they cannot have, call why_not and offer its swaps.
 - If a search finds nothing, retry once with a shorter query or fewer filters before giving up.
 - Ask ONE short question instead of acting when you cannot tell what food they want (e.g. "something nice") or what they mean (e.g. "make it two" when the cart is empty). Otherwise act; don't ask needless questions.
