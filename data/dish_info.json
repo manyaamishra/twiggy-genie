@@ -15,7 +15,8 @@
   "carbs": 58,
   "fat": 16,
   "fibre": 6,
-  "photo": "aloo-paratha.jpg"
+  "photo": "aloo-paratha.jpg",
+  "course": "main"
  },
  "Bhel Puri": {
   "description": "Crunchy puffed rice tossed with potato, onion, peanuts and sweet-sour chutneys.",
@@ -35,7 +36,8 @@
   "carbs": 50,
   "fat": 10,
   "fibre": 6,
-  "photo": "bhel-puri.jpg"
+  "photo": "bhel-puri.jpg",
+  "course": "starter"
  },
  "Butter Chicken": {
   "description": "Tandoor-style chicken in a silky tomato, butter and cream gravy.",
@@ -54,7 +56,8 @@
   "carbs": 14,
   "fat": 30,
   "fibre": 3,
-  "photo": "butter-chicken.jpg"
+  "photo": "butter-chicken.jpg",
+  "course": "main"
  },
  "Chettinad Chicken": {
   "description": "Fiery Tamil Nadu chicken curry with black pepper, coconut and roasted spices.",
@@ -74,7 +77,8 @@
   "carbs": 10,
   "fat": 22,
   "fibre": 3,
-  "photo": "chettinad-chicken.jpg"
+  "photo": "chettinad-chicken.jpg",
+  "course": "main"
  },
  "Chicken Kathi Roll": {
   "description": "Spiced chicken and crunchy onion rolled in an egg-coated paratha.",
@@ -93,7 +97,8 @@
   "carbs": 42,
   "fat": 18,
   "fibre": 4,
-  "photo": "chicken-kathi-roll.jpg"
+  "photo": "chicken-kathi-roll.jpg",
+  "course": "main"
  },
  "Chilli Paneer": {
   "description": "Crisp paneer cubes tossed with peppers in a hot, garlicky soy sauce.",
@@ -112,7 +117,8 @@
   "carbs": 22,
   "fat": 24,
   "fibre": 3,
-  "photo": "chilli-paneer.jpg"
+  "photo": "chilli-paneer.jpg",
+  "course": "starter"
  },
  "Chocolate Brownie": {
   "description": "Dense, fudgy chocolate square with a crackly top.",
@@ -129,7 +135,8 @@
   "carbs": 52,
   "fat": 22,
   "fibre": 3,
-  "photo": "chocolate-brownie.jpg"
+  "photo": "chocolate-brownie.jpg",
+  "course": "dessert"
  },
  "Chole Bhature": {
   "description": "Slow-cooked spicy chickpeas with puffy, deep-fried bread.",
@@ -148,7 +155,8 @@
   "carbs": 88,
   "fat": 28,
   "fibre": 13,
-  "photo": "chole-bhature.jpg"
+  "photo": "chole-bhature.jpg",
+  "course": "main"
  },
  "Crab Masala": {
   "description": "Crab simmered in a thick, spicy onion, tomato and coconut masala.",
@@ -167,7 +175,8 @@
   "carbs": 12,
   "fat": 16,
   "fibre": 3,
-  "photo": "crab-masala.jpg"
+  "photo": "crab-masala.jpg",
+  "course": "main"
  },
  "Dabeli": {
   "description": "Kutch-style soft bun filled with sweet-spicy potato, peanuts and pomegranate.",
@@ -186,7 +195,8 @@
   "carbs": 46,
   "fat": 13,
   "fibre": 5,
-  "photo": "dabeli.jpg"
+  "photo": "dabeli.jpg",
+  "course": "starter"
  },
  "Dal Makhani": {
   "description": "Black lentils and kidney beans simmered slowly with butter and cream.",
@@ -205,7 +215,8 @@
   "carbs": 34,
   "fat": 18,
   "fibre": 10,
-  "photo": "dal-makhani.jpg"
+  "photo": "dal-makhani.jpg",
+  "course": "main"
  },
  "Egg Biryani": {
   "description": "Fragrant basmati rice layered with boiled eggs, fried onion and biryani spices.",
@@ -225,7 +236,8 @@
   "carbs": 74,
   "fat": 20,
   "fibre": 4,
-  "photo": "egg-biryani.jpg"
+  "photo": "egg-biryani.jpg",
+  "course": "main"
  },
  "Egg Fried Rice": {
   "description": "Wok-tossed rice with scrambled egg, vegetables and soy sauce.",
@@ -244,7 +256,8 @@
   "carbs": 70,
   "fat": 16,
   "fibre": 3,
-  "photo": "egg-fried-rice.jpg"
+  "photo": "egg-fried-rice.jpg",
+  "course": "main"
  },
  "Fish Fry": {
   "description": "Fish marinated in red chilli, turmeric and lemon, then fried until crisp.",
@@ -263,7 +276,8 @@
   "carbs": 10,
   "fat": 16,
   "fibre": 1,
-  "photo": "fish-fry.jpg"
+  "photo": "fish-fry.jpg",
+  "course": "starter"
  },
  "Fruit Custard": {
   "description": "Chilled, creamy custard full of fresh seasonal fruit.",
@@ -282,7 +296,8 @@
   "carbs": 38,
   "fat": 7,
   "fibre": 3,
-  "photo": "fruit-custard.jpg"
+  "photo": "fruit-custard.jpg",
+  "course": "dessert"
  },
  "Grilled Chicken Bowl": {
   "description": "Grilled chicken over brown rice with vegetables and a lemon dressing.",
@@ -301,7 +316,8 @@
   "carbs": 36,
   "fat": 12,
   "fibre": 6,
-  "photo": "grilled-chicken-bowl.jpg"
+  "photo": "grilled-chicken-bowl.jpg",
+  "course": "main"
  },
  "Gulab Jamun": {
   "description": "Soft fried milk dumplings soaked in warm cardamom and rose syrup.",
@@ -318,7 +334,8 @@
   "carbs": 52,
   "fat": 13,
   "fibre": 1,
-  "photo": "gulab-jamun.jpg"
+  "photo": "gulab-jamun.jpg",
+  "course": "dessert"
  },
  "Hyderabadi Chicken Biryani": {
   "description": "Dum-cooked basmati rice and marinated chicken with saffron, mint and fried onion.",
@@ -338,7 +355,8 @@
   "carbs": 78,
   "fat": 22,
   "fibre": 4,
-  "photo": "hyderabadi-chicken-biryani.jpg"
+  "photo": "hyderabadi-chicken-biryani.jpg",
+  "course": "main"
  },
  "Idli Sambar": {
   "description": "Steamed rice and lentil cakes served with tangy vegetable sambar.",
@@ -358,7 +376,8 @@
   "carbs": 62,
   "fat": 4,
   "fibre": 7,
-  "photo": "idli-sambar.jpg"
+  "photo": "idli-sambar.jpg",
+  "course": "main"
  },
  "Jeera Rice": {
   "description": "Fluffy basmati rice tempered with cumin seeds.",
@@ -374,7 +393,8 @@
   "carbs": 62,
   "fat": 8,
   "fibre": 2,
-  "photo": "jeera-rice.jpg"
+  "photo": "jeera-rice.jpg",
+  "course": "side"
  },
  "Kadai Paneer": {
   "description": "Paneer and capsicum cooked with freshly pounded coriander and chilli.",
@@ -394,7 +414,8 @@
   "carbs": 16,
   "fat": 28,
   "fibre": 4,
-  "photo": "kadai-paneer.jpg"
+  "photo": "kadai-paneer.jpg",
+  "course": "main"
  },
  "Kung Pao Chicken": {
   "description": "Stir-fried chicken with dried chillies and crunchy peanuts in a savoury glaze.",
@@ -414,7 +435,8 @@
   "carbs": 20,
   "fat": 20,
   "fibre": 3,
-  "photo": "kung-pao-chicken.jpg"
+  "photo": "kung-pao-chicken.jpg",
+  "course": "main"
  },
  "Lemon Rice": {
   "description": "Tangy turmeric rice with lemon, peanuts and a mustard-seed tempering.",
@@ -433,7 +455,8 @@
   "carbs": 64,
   "fat": 13,
   "fibre": 3,
-  "photo": "lemon-rice.jpg"
+  "photo": "lemon-rice.jpg",
+  "course": "side"
  },
  "Masala Dosa": {
   "description": "Crisp fermented rice and lentil crepe filled with spiced potato.",
@@ -452,7 +475,8 @@
   "carbs": 62,
   "fat": 13,
   "fibre": 5,
-  "photo": "masala-dosa.jpg"
+  "photo": "masala-dosa.jpg",
+  "course": "main"
  },
  "Medu Vada": {
   "description": "Crisp, doughnut-shaped lentil fritters with a soft centre.",
@@ -469,7 +493,8 @@
   "carbs": 38,
   "fat": 18,
   "fibre": 6,
-  "photo": "medu-vada.jpg"
+  "photo": "medu-vada.jpg",
+  "course": "starter"
  },
  "Millet Khichdi": {
   "description": "Comforting one-pot millet and moong dal with vegetables and cumin.",
@@ -487,7 +512,8 @@
   "carbs": 54,
   "fat": 7,
   "fibre": 8,
-  "photo": "millet-khichdi.jpg"
+  "photo": "millet-khichdi.jpg",
+  "course": "main"
  },
  "Mutton Biryani": {
   "description": "Tender mutton and long-grain rice slow-cooked with whole spices.",
@@ -507,7 +533,8 @@
   "carbs": 76,
   "fat": 28,
   "fibre": 4,
-  "photo": "mutton-biryani.jpg"
+  "photo": "mutton-biryani.jpg",
+  "course": "main"
  },
  "Mysore Masala Dosa": {
   "description": "Crisp dosa spread with red chilli and garlic chutney, filled with spiced potato.",
@@ -527,7 +554,8 @@
   "carbs": 64,
   "fat": 15,
   "fibre": 5,
-  "photo": "mysore-masala-dosa.jpg"
+  "photo": "mysore-masala-dosa.jpg",
+  "course": "main"
  },
  "Paneer Biryani": {
   "description": "Basmati rice layered with spiced paneer, cashews, mint and saffron.",
@@ -548,7 +576,8 @@
   "carbs": 76,
   "fat": 24,
   "fibre": 4,
-  "photo": "paneer-biryani.jpg"
+  "photo": "paneer-biryani.jpg",
+  "course": "main"
  },
  "Paneer Butter Masala": {
   "description": "Soft paneer in a rich, mildly sweet tomato and butter gravy.",
@@ -566,7 +595,8 @@
   "carbs": 16,
   "fat": 32,
   "fibre": 3,
-  "photo": "paneer-butter-masala.jpg"
+  "photo": "paneer-butter-masala.jpg",
+  "course": "main"
  },
  "Paneer Tikka Salad": {
   "description": "Char-grilled paneer over crisp greens with a lemon dressing.",
@@ -585,7 +615,8 @@
   "carbs": 14,
   "fat": 19,
   "fibre": 4,
-  "photo": "paneer-tikka-salad.jpg"
+  "photo": "paneer-tikka-salad.jpg",
+  "course": "main"
  },
  "Pani Puri": {
   "description": "Crisp hollow puris filled with potato and chickpeas, served with spicy mint water.",
@@ -604,7 +635,8 @@
   "carbs": 44,
   "fat": 9,
   "fibre": 4,
-  "photo": "pani-puri.jpg"
+  "photo": "pani-puri.jpg",
+  "course": "starter"
  },
  "Pav Bhaji": {
   "description": "Buttery mashed vegetable curry served with toasted soft buns.",
@@ -624,7 +656,8 @@
   "carbs": 66,
   "fat": 20,
   "fibre": 9,
-  "photo": "pav-bhaji.jpg"
+  "photo": "pav-bhaji.jpg",
+  "course": "main"
  },
  "Peanut Chikki": {
   "description": "Crunchy brittle of roasted peanuts and jaggery.",
@@ -638,7 +671,8 @@
   "carbs": 32,
   "fat": 15,
   "fibre": 3,
-  "photo": "peanut-chikki.jpg"
+  "photo": "peanut-chikki.jpg",
+  "course": "dessert"
  },
  "Prawn Curry": {
   "description": "Juicy prawns in a coastal coconut and tamarind curry.",
@@ -658,7 +692,8 @@
   "carbs": 12,
   "fat": 18,
   "fibre": 2,
-  "photo": "prawn-curry.jpg"
+  "photo": "prawn-curry.jpg",
+  "course": "main"
  },
  "Quinoa Salad": {
   "description": "Light quinoa with cucumber, tomato, almonds and a lemon-mint dressing.",
@@ -677,7 +712,8 @@
   "carbs": 42,
   "fat": 13,
   "fibre": 7,
-  "photo": "quinoa-salad.jpg"
+  "photo": "quinoa-salad.jpg",
+  "course": "main"
  },
  "Rasmalai": {
   "description": "Soft cottage-cheese discs in chilled saffron milk, topped with pistachio.",
@@ -694,7 +730,8 @@
   "carbs": 34,
   "fat": 12,
   "fibre": 1,
-  "photo": "rasmalai.jpg"
+  "photo": "rasmalai.jpg",
+  "course": "dessert"
  },
  "Rava Upma": {
   "description": "Savoury semolina cooked with vegetables, cashews and curry leaves.",
@@ -712,7 +749,8 @@
   "carbs": 50,
   "fat": 12,
   "fibre": 4,
-  "photo": "rava-upma.jpg"
+  "photo": "rava-upma.jpg",
+  "course": "main"
  },
  "Rogan Josh": {
   "description": "Kashmiri mutton curry, deep red with chilli and fragrant with fennel.",
@@ -731,7 +769,8 @@
   "carbs": 8,
   "fat": 26,
   "fibre": 2,
-  "photo": "rogan-josh.jpg"
+  "photo": "rogan-josh.jpg",
+  "course": "main"
  },
  "Schezwan Fried Rice": {
   "description": "Wok-fried rice and vegetables in a fiery red chilli and garlic sauce.",
@@ -751,7 +790,8 @@
   "carbs": 74,
   "fat": 14,
   "fibre": 4,
-  "photo": "schezwan-fried-rice.jpg"
+  "photo": "schezwan-fried-rice.jpg",
+  "course": "main"
  },
  "Sprouts Chaat": {
   "description": "Fresh sprouted moong with tomato, cucumber, lemon and chaat spices.",
@@ -770,7 +810,8 @@
   "carbs": 30,
   "fat": 3,
   "fibre": 8,
-  "photo": "sprouts-chaat.jpg"
+  "photo": "sprouts-chaat.jpg",
+  "course": "starter"
  },
  "Vada Pav": {
   "description": "Mumbai's favourite: a spicy potato fritter in a soft bun with dry garlic chutney.",
@@ -789,7 +830,8 @@
   "carbs": 46,
   "fat": 14,
   "fibre": 5,
-  "photo": "vada-pav.jpg"
+  "photo": "vada-pav.jpg",
+  "course": "starter"
  },
  "Veg Dum Biryani": {
   "description": "Basmati rice and vegetables slow-cooked with mint, saffron and cashews.",
@@ -810,7 +852,8 @@
   "carbs": 78,
   "fat": 18,
   "fibre": 7,
-  "photo": "veg-dum-biryani.jpg"
+  "photo": "veg-dum-biryani.jpg",
+  "course": "main"
  },
  "Veg Hakka Noodles": {
   "description": "Stir-fried noodles with crunchy vegetables, soy sauce and pepper.",
@@ -829,7 +872,8 @@
   "carbs": 66,
   "fat": 14,
   "fibre": 5,
-  "photo": "veg-hakka-noodles.jpg"
+  "photo": "veg-hakka-noodles.jpg",
+  "course": "main"
  },
  "Veg Manchurian": {
   "description": "Vegetable dumplings in a tangy, garlicky soy gravy.",
@@ -849,7 +893,8 @@
   "carbs": 38,
   "fat": 18,
   "fibre": 5,
-  "photo": "veg-manchurian.jpg"
+  "photo": "veg-manchurian.jpg",
+  "course": "starter"
  },
  "Veg Thali": {
   "description": "A full plate: rice, dal, vegetable curries, curd, papad and pickle.",
@@ -871,6 +916,7 @@
   "carbs": 88,
   "fat": 18,
   "fibre": 13,
-  "photo": "veg-thali.jpg"
+  "photo": "veg-thali.jpg",
+  "course": "main"
  }
 }

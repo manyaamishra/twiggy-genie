@@ -167,10 +167,27 @@ def about(d):
             "calories": round(i["calories"] * size / 10) * 10,
             **{k: round(i[k] * size) for k in ("grams", "protein", "carbs", "fat", "fibre")}}
 
+FROM = {"dairy": "paneer|butter|cream|milk|curd", "gluten": "wheat|semolina", "egg": "egg", "soy": "soy", "peanut": "peanut",
+        "tree_nut": "cashew|almond|pistachio", "shellfish": "crab|prawn"}  # which ingredient an allergen comes from
+
+def detective(d):
+    """Plain facts about what is in a dish. Estimates, except the allergen labels."""
+    a, recipe = about(d), INFO[KIND[d["id"]]]["ingredients"]
+    facts = [f"{nice.capitalize()} comes from the {' and '.join(hits)}" for x in a["allergens"]
+             if (nice := x.replace("_", " ")) and (hits := [i for i in recipe if re.search(rf"\b({FROM[x]})", i)])]
+    facts.append(f"About {round(a['calories'] / 20)}% of a 2,000 kcal day")
+    if a["protein"] >= 20:
+        facts.append(f"A good amount of protein (about {a['protein']} g)")
+    if a["fibre"] >= 8:
+        facts.append(f"Plenty of fibre (about {a['fibre']} g)")
+    if a["fat"] >= 25:
+        facts.append(f"On the rich side (about {a['fat']} g of fat)")
+    return facts
+
 def details(u, dish_id):
     if not (d := DISHES.get(dish_id)) or (r := RESTAURANTS[d["restaurant_id"]])["city"] != u["city"]:
         raise ValueError("Dish not available in your city")
-    return {**view(u, d), **about(d), "ingredients": INFO[KIND[dish_id]]["ingredients"], "blocked": unsafe(u, d),
+    return {**view(u, d), **about(d), "ingredients": INFO[KIND[dish_id]]["ingredients"], "facts": detective(d), "blocked": unsafe(u, d),
             "jain_friendly": d["jain_friendly"], "restaurant_id": r["id"], "cuisine": r["cuisine"],
             "restaurant_rating": r["rating"], "open_hours": r["open_hours"], "is_open": is_open(r)}
 

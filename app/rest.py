@@ -134,6 +134,15 @@ def register(mcp):
     def dish(u, token, body, q, did):
         return core.details(u, did)
 
+    @route(mcp, "/api/dishes/{did}/price", "GET")
+    def price(u, token, body, q, did):
+        result = features.price_check(u, did)
+        return {**result, **{k: full(result[k]) for k in ("better_value", "similar_here")}}
+
+    @route(mcp, "/api/cart/portions", "GET")
+    def portions(u, token, body, q):
+        return features.portion_check(u, num(q, "people") or 0, q.get("sharing") != "false")
+
     @route(mcp, "/api/dishes/{did}/why-not", "GET")
     def why_not(u, token, body, q, did):
         return features.why_not(u, did)

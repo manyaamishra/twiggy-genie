@@ -2,7 +2,7 @@
 import os, socket, subprocess, sys, tempfile, time
 import httpx
 
-TESTS = ["test_agent.py", "test_dishes.py", "test_search.py", "test_threads.py", "test_rest.py", "test_e2e.py"]
+TESTS = ["test_agent.py", "test_dishes.py", "test_search.py", "test_value.py", "test_threads.py", "test_rest.py", "test_e2e.py"]
 
 with socket.socket() as s:  # any free port, so a running app is not disturbed
     s.bind(("127.0.0.1", 0))
