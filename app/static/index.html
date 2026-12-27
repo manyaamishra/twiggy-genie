@@ -393,7 +393,7 @@ function setCart(c) {
   cart = c;
   document.querySelectorAll(".step[data-dish]").forEach(s => s.draw?.());
   const n = c.items.reduce((s, i) => s + i.quantity, 0);
-  $("#cartbar").replaceChildren(icon("cart"), el("span", "", n ? rupees(c.total) : "Cart"));
+  $("#cartbar").replaceChildren(icon("cart"), el("span", "", n ? n + (n === 1 ? " item" : " items") : "Cart"), n ? el("span", "", rupees(c.total)) : "");
   $("#cartbar").setAttribute("aria-label", "View cart: " + n + (n === 1 ? " item, " : " items, ") + rupees(c.total));
 }
 const setQty = guard(async (d, q) => {
