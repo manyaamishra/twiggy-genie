@@ -74,4 +74,4 @@ python run_tests.py
 
 This uses a temporary server and database. It needs no AI key and leaves your own data alone.
 
-Before putting this online, remove `/api/eval/token` from `app/rest.py`: it creates test accounts without a password.
+The test-account route `/api/eval/token` is off unless `ALLOW_TEST_USERS=1`. Never set that online.
