@@ -1,5 +1,7 @@
 # Twiggy Genie
 
+**Live demo:** https://twiggy-genie-1i4s.onrender.com (the first visit can take about a minute while it wakes up)
+
 Order food by chatting. Genie finds dishes, fills your cart and plans group meals, in English, Hindi or Hinglish. The code, not the AI, enforces your diet and allergies.
 
 | Home | Chat |
