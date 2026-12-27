@@ -1,0 +1,876 @@
+{
+ "Aloo Paratha": {
+  "description": "Whole-wheat flatbread stuffed with spiced mashed potato and roasted on a griddle with butter.",
+  "ingredients": [
+   "wheat flour",
+   "potato",
+   "butter",
+   "green chilli",
+   "coriander",
+   "cumin"
+  ],
+  "grams": 220,
+  "calories": 420,
+  "protein": 10,
+  "carbs": 58,
+  "fat": 16,
+  "fibre": 6,
+  "photo": "aloo-paratha.jpg"
+ },
+ "Bhel Puri": {
+  "description": "Crunchy puffed rice tossed with potato, onion, peanuts and sweet-sour chutneys.",
+  "ingredients": [
+   "puffed rice",
+   "sev (gram flour)",
+   "peanuts",
+   "potato",
+   "onion",
+   "tomato",
+   "tamarind",
+   "coriander"
+  ],
+  "grams": 180,
+  "calories": 320,
+  "protein": 8,
+  "carbs": 50,
+  "fat": 10,
+  "fibre": 6,
+  "photo": "bhel-puri.jpg"
+ },
+ "Butter Chicken": {
+  "description": "Tandoor-style chicken in a silky tomato, butter and cream gravy.",
+  "ingredients": [
+   "chicken",
+   "tomato",
+   "butter",
+   "cream",
+   "garlic",
+   "ginger",
+   "fenugreek"
+  ],
+  "grams": 300,
+  "calories": 450,
+  "protein": 32,
+  "carbs": 14,
+  "fat": 30,
+  "fibre": 3,
+  "photo": "butter-chicken.jpg"
+ },
+ "Chettinad Chicken": {
+  "description": "Fiery Tamil Nadu chicken curry with black pepper, coconut and roasted spices.",
+  "ingredients": [
+   "chicken",
+   "onion",
+   "black pepper",
+   "coconut",
+   "curry leaves",
+   "red chilli",
+   "fennel",
+   "garlic"
+  ],
+  "grams": 280,
+  "calories": 370,
+  "protein": 34,
+  "carbs": 10,
+  "fat": 22,
+  "fibre": 3,
+  "photo": "chettinad-chicken.jpg"
+ },
+ "Chicken Kathi Roll": {
+  "description": "Spiced chicken and crunchy onion rolled in an egg-coated paratha.",
+  "ingredients": [
+   "chicken",
+   "wheat flour",
+   "egg",
+   "onion",
+   "capsicum",
+   "mint",
+   "coriander"
+  ],
+  "grams": 230,
+  "calories": 430,
+  "protein": 24,
+  "carbs": 42,
+  "fat": 18,
+  "fibre": 4,
+  "photo": "chicken-kathi-roll.jpg"
+ },
+ "Chilli Paneer": {
+  "description": "Crisp paneer cubes tossed with peppers in a hot, garlicky soy sauce.",
+  "ingredients": [
+   "paneer",
+   "capsicum",
+   "onion",
+   "soy sauce",
+   "garlic",
+   "green chilli",
+   "cornflour"
+  ],
+  "grams": 250,
+  "calories": 380,
+  "protein": 18,
+  "carbs": 22,
+  "fat": 24,
+  "fibre": 3,
+  "photo": "chilli-paneer.jpg"
+ },
+ "Chocolate Brownie": {
+  "description": "Dense, fudgy chocolate square with a crackly top.",
+  "ingredients": [
+   "cocoa",
+   "wheat flour",
+   "butter",
+   "egg",
+   "sugar"
+  ],
+  "grams": 100,
+  "calories": 430,
+  "protein": 6,
+  "carbs": 52,
+  "fat": 22,
+  "fibre": 3,
+  "photo": "chocolate-brownie.jpg"
+ },
+ "Chole Bhature": {
+  "description": "Slow-cooked spicy chickpeas with puffy, deep-fried bread.",
+  "ingredients": [
+   "chickpeas",
+   "wheat flour",
+   "onion",
+   "tomato",
+   "ginger",
+   "garlic",
+   "dried mango powder"
+  ],
+  "grams": 380,
+  "calories": 680,
+  "protein": 18,
+  "carbs": 88,
+  "fat": 28,
+  "fibre": 13,
+  "photo": "chole-bhature.jpg"
+ },
+ "Crab Masala": {
+  "description": "Crab simmered in a thick, spicy onion, tomato and coconut masala.",
+  "ingredients": [
+   "crab",
+   "onion",
+   "tomato",
+   "coconut",
+   "garlic",
+   "ginger",
+   "red chilli"
+  ],
+  "grams": 300,
+  "calories": 300,
+  "protein": 26,
+  "carbs": 12,
+  "fat": 16,
+  "fibre": 3,
+  "photo": "crab-masala.jpg"
+ },
+ "Dabeli": {
+  "description": "Kutch-style soft bun filled with sweet-spicy potato, peanuts and pomegranate.",
+  "ingredients": [
+   "wheat bun",
+   "potato",
+   "peanuts",
+   "pomegranate",
+   "tamarind",
+   "garlic",
+   "red chilli"
+  ],
+  "grams": 170,
+  "calories": 330,
+  "protein": 8,
+  "carbs": 46,
+  "fat": 13,
+  "fibre": 5,
+  "photo": "dabeli.jpg"
+ },
+ "Dal Makhani": {
+  "description": "Black lentils and kidney beans simmered slowly with butter and cream.",
+  "ingredients": [
+   "black lentils",
+   "kidney beans",
+   "butter",
+   "cream",
+   "tomato",
+   "garlic",
+   "ginger"
+  ],
+  "grams": 280,
+  "calories": 350,
+  "protein": 14,
+  "carbs": 34,
+  "fat": 18,
+  "fibre": 10,
+  "photo": "dal-makhani.jpg"
+ },
+ "Egg Biryani": {
+  "description": "Fragrant basmati rice layered with boiled eggs, fried onion and biryani spices.",
+  "ingredients": [
+   "basmati rice",
+   "egg",
+   "onion",
+   "mint",
+   "coriander",
+   "saffron",
+   "ginger",
+   "garlic"
+  ],
+  "grams": 400,
+  "calories": 560,
+  "protein": 20,
+  "carbs": 74,
+  "fat": 20,
+  "fibre": 4,
+  "photo": "egg-biryani.jpg"
+ },
+ "Egg Fried Rice": {
+  "description": "Wok-tossed rice with scrambled egg, vegetables and soy sauce.",
+  "ingredients": [
+   "rice",
+   "egg",
+   "spring onion",
+   "carrot",
+   "green beans",
+   "soy sauce",
+   "white pepper"
+  ],
+  "grams": 350,
+  "calories": 480,
+  "protein": 15,
+  "carbs": 70,
+  "fat": 16,
+  "fibre": 3,
+  "photo": "egg-fried-rice.jpg"
+ },
+ "Fish Fry": {
+  "description": "Fish marinated in red chilli, turmeric and lemon, then fried until crisp.",
+  "ingredients": [
+   "fish",
+   "red chilli",
+   "turmeric",
+   "lemon",
+   "ginger",
+   "garlic",
+   "rice flour"
+  ],
+  "grams": 200,
+  "calories": 310,
+  "protein": 32,
+  "carbs": 10,
+  "fat": 16,
+  "fibre": 1,
+  "photo": "fish-fry.jpg"
+ },
+ "Fruit Custard": {
+  "description": "Chilled, creamy custard full of fresh seasonal fruit.",
+  "ingredients": [
+   "milk",
+   "cornflour",
+   "banana",
+   "apple",
+   "grapes",
+   "pomegranate",
+   "sugar"
+  ],
+  "grams": 200,
+  "calories": 240,
+  "protein": 6,
+  "carbs": 38,
+  "fat": 7,
+  "fibre": 3,
+  "photo": "fruit-custard.jpg"
+ },
+ "Grilled Chicken Bowl": {
+  "description": "Grilled chicken over brown rice with vegetables and a lemon dressing.",
+  "ingredients": [
+   "chicken",
+   "brown rice",
+   "broccoli",
+   "sweet corn",
+   "capsicum",
+   "olive oil",
+   "lemon"
+  ],
+  "grams": 350,
+  "calories": 410,
+  "protein": 40,
+  "carbs": 36,
+  "fat": 12,
+  "fibre": 6,
+  "photo": "grilled-chicken-bowl.jpg"
+ },
+ "Gulab Jamun": {
+  "description": "Soft fried milk dumplings soaked in warm cardamom and rose syrup.",
+  "ingredients": [
+   "milk solids",
+   "wheat flour",
+   "sugar",
+   "cardamom",
+   "rose water"
+  ],
+  "grams": 120,
+  "calories": 340,
+  "protein": 5,
+  "carbs": 52,
+  "fat": 13,
+  "fibre": 1,
+  "photo": "gulab-jamun.jpg"
+ },
+ "Hyderabadi Chicken Biryani": {
+  "description": "Dum-cooked basmati rice and marinated chicken with saffron, mint and fried onion.",
+  "ingredients": [
+   "basmati rice",
+   "chicken",
+   "onion",
+   "mint",
+   "coriander",
+   "saffron",
+   "ginger",
+   "garlic"
+  ],
+  "grams": 450,
+  "calories": 650,
+  "protein": 34,
+  "carbs": 78,
+  "fat": 22,
+  "fibre": 4,
+  "photo": "hyderabadi-chicken-biryani.jpg"
+ },
+ "Idli Sambar": {
+  "description": "Steamed rice and lentil cakes served with tangy vegetable sambar.",
+  "ingredients": [
+   "rice",
+   "urad dal",
+   "toor dal",
+   "tomato",
+   "drumstick",
+   "tamarind",
+   "mustard seeds",
+   "curry leaves"
+  ],
+  "grams": 320,
+  "calories": 330,
+  "protein": 12,
+  "carbs": 62,
+  "fat": 4,
+  "fibre": 7,
+  "photo": "idli-sambar.jpg"
+ },
+ "Jeera Rice": {
+  "description": "Fluffy basmati rice tempered with cumin seeds.",
+  "ingredients": [
+   "basmati rice",
+   "cumin",
+   "vegetable oil",
+   "coriander"
+  ],
+  "grams": 250,
+  "calories": 340,
+  "protein": 6,
+  "carbs": 62,
+  "fat": 8,
+  "fibre": 2,
+  "photo": "jeera-rice.jpg"
+ },
+ "Kadai Paneer": {
+  "description": "Paneer and capsicum cooked with freshly pounded coriander and chilli.",
+  "ingredients": [
+   "paneer",
+   "capsicum",
+   "onion",
+   "tomato",
+   "coriander",
+   "red chilli",
+   "ginger",
+   "garlic"
+  ],
+  "grams": 280,
+  "calories": 400,
+  "protein": 20,
+  "carbs": 16,
+  "fat": 28,
+  "fibre": 4,
+  "photo": "kadai-paneer.jpg"
+ },
+ "Kung Pao Chicken": {
+  "description": "Stir-fried chicken with dried chillies and crunchy peanuts in a savoury glaze.",
+  "ingredients": [
+   "chicken",
+   "peanuts",
+   "dried red chilli",
+   "soy sauce",
+   "capsicum",
+   "garlic",
+   "spring onion",
+   "sesame oil"
+  ],
+  "grams": 280,
+  "calories": 380,
+  "protein": 30,
+  "carbs": 20,
+  "fat": 20,
+  "fibre": 3,
+  "photo": "kung-pao-chicken.jpg"
+ },
+ "Lemon Rice": {
+  "description": "Tangy turmeric rice with lemon, peanuts and a mustard-seed tempering.",
+  "ingredients": [
+   "rice",
+   "lemon",
+   "peanuts",
+   "mustard seeds",
+   "curry leaves",
+   "turmeric",
+   "green chilli"
+  ],
+  "grams": 280,
+  "calories": 400,
+  "protein": 8,
+  "carbs": 64,
+  "fat": 13,
+  "fibre": 3,
+  "photo": "lemon-rice.jpg"
+ },
+ "Masala Dosa": {
+  "description": "Crisp fermented rice and lentil crepe filled with spiced potato.",
+  "ingredients": [
+   "rice",
+   "urad dal",
+   "potato",
+   "onion",
+   "mustard seeds",
+   "curry leaves",
+   "turmeric"
+  ],
+  "grams": 260,
+  "calories": 400,
+  "protein": 10,
+  "carbs": 62,
+  "fat": 13,
+  "fibre": 5,
+  "photo": "masala-dosa.jpg"
+ },
+ "Medu Vada": {
+  "description": "Crisp, doughnut-shaped lentil fritters with a soft centre.",
+  "ingredients": [
+   "urad dal",
+   "black pepper",
+   "curry leaves",
+   "green chilli",
+   "coconut"
+  ],
+  "grams": 180,
+  "calories": 360,
+  "protein": 12,
+  "carbs": 38,
+  "fat": 18,
+  "fibre": 6,
+  "photo": "medu-vada.jpg"
+ },
+ "Millet Khichdi": {
+  "description": "Comforting one-pot millet and moong dal with vegetables and cumin.",
+  "ingredients": [
+   "foxtail millet",
+   "moong dal",
+   "tomato",
+   "green beans",
+   "cumin",
+   "turmeric"
+  ],
+  "grams": 320,
+  "calories": 330,
+  "protein": 13,
+  "carbs": 54,
+  "fat": 7,
+  "fibre": 8,
+  "photo": "millet-khichdi.jpg"
+ },
+ "Mutton Biryani": {
+  "description": "Tender mutton and long-grain rice slow-cooked with whole spices.",
+  "ingredients": [
+   "basmati rice",
+   "mutton",
+   "onion",
+   "mint",
+   "coriander",
+   "saffron",
+   "ginger",
+   "garlic"
+  ],
+  "grams": 450,
+  "calories": 680,
+  "protein": 32,
+  "carbs": 76,
+  "fat": 28,
+  "fibre": 4,
+  "photo": "mutton-biryani.jpg"
+ },
+ "Mysore Masala Dosa": {
+  "description": "Crisp dosa spread with red chilli and garlic chutney, filled with spiced potato.",
+  "ingredients": [
+   "rice",
+   "urad dal",
+   "potato",
+   "onion",
+   "red chilli",
+   "garlic",
+   "mustard seeds",
+   "curry leaves"
+  ],
+  "grams": 270,
+  "calories": 430,
+  "protein": 10,
+  "carbs": 64,
+  "fat": 15,
+  "fibre": 5,
+  "photo": "mysore-masala-dosa.jpg"
+ },
+ "Paneer Biryani": {
+  "description": "Basmati rice layered with spiced paneer, cashews, mint and saffron.",
+  "ingredients": [
+   "basmati rice",
+   "paneer",
+   "cashews",
+   "onion",
+   "mint",
+   "coriander",
+   "saffron",
+   "ginger",
+   "garlic"
+  ],
+  "grams": 420,
+  "calories": 600,
+  "protein": 20,
+  "carbs": 76,
+  "fat": 24,
+  "fibre": 4,
+  "photo": "paneer-biryani.jpg"
+ },
+ "Paneer Butter Masala": {
+  "description": "Soft paneer in a rich, mildly sweet tomato and butter gravy.",
+  "ingredients": [
+   "paneer",
+   "tomato",
+   "butter",
+   "cream",
+   "fenugreek",
+   "cardamom"
+  ],
+  "grams": 280,
+  "calories": 420,
+  "protein": 18,
+  "carbs": 16,
+  "fat": 32,
+  "fibre": 3,
+  "photo": "paneer-butter-masala.jpg"
+ },
+ "Paneer Tikka Salad": {
+  "description": "Char-grilled paneer over crisp greens with a lemon dressing.",
+  "ingredients": [
+   "paneer",
+   "lettuce",
+   "cucumber",
+   "capsicum",
+   "onion",
+   "tomato",
+   "lemon"
+  ],
+  "grams": 260,
+  "calories": 310,
+  "protein": 20,
+  "carbs": 14,
+  "fat": 19,
+  "fibre": 4,
+  "photo": "paneer-tikka-salad.jpg"
+ },
+ "Pani Puri": {
+  "description": "Crisp hollow puris filled with potato and chickpeas, served with spicy mint water.",
+  "ingredients": [
+   "semolina",
+   "wheat flour",
+   "potato",
+   "chickpeas",
+   "tamarind",
+   "mint",
+   "black salt"
+  ],
+  "grams": 160,
+  "calories": 280,
+  "protein": 5,
+  "carbs": 44,
+  "fat": 9,
+  "fibre": 4,
+  "photo": "pani-puri.jpg"
+ },
+ "Pav Bhaji": {
+  "description": "Buttery mashed vegetable curry served with toasted soft buns.",
+  "ingredients": [
+   "wheat bun",
+   "butter",
+   "potato",
+   "tomato",
+   "peas",
+   "cauliflower",
+   "onion",
+   "capsicum"
+  ],
+  "grams": 350,
+  "calories": 490,
+  "protein": 12,
+  "carbs": 66,
+  "fat": 20,
+  "fibre": 9,
+  "photo": "pav-bhaji.jpg"
+ },
+ "Peanut Chikki": {
+  "description": "Crunchy brittle of roasted peanuts and jaggery.",
+  "ingredients": [
+   "peanuts",
+   "jaggery"
+  ],
+  "grams": 60,
+  "calories": 300,
+  "protein": 8,
+  "carbs": 32,
+  "fat": 15,
+  "fibre": 3,
+  "photo": "peanut-chikki.jpg"
+ },
+ "Prawn Curry": {
+  "description": "Juicy prawns in a coastal coconut and tamarind curry.",
+  "ingredients": [
+   "prawns",
+   "coconut",
+   "onion",
+   "tomato",
+   "tamarind",
+   "garlic",
+   "red chilli",
+   "curry leaves"
+  ],
+  "grams": 300,
+  "calories": 310,
+  "protein": 26,
+  "carbs": 12,
+  "fat": 18,
+  "fibre": 2,
+  "photo": "prawn-curry.jpg"
+ },
+ "Quinoa Salad": {
+  "description": "Light quinoa with cucumber, tomato, almonds and a lemon-mint dressing.",
+  "ingredients": [
+   "quinoa",
+   "almonds",
+   "cucumber",
+   "tomato",
+   "lemon",
+   "olive oil",
+   "mint"
+  ],
+  "grams": 260,
+  "calories": 320,
+  "protein": 10,
+  "carbs": 42,
+  "fat": 13,
+  "fibre": 7,
+  "photo": "quinoa-salad.jpg"
+ },
+ "Rasmalai": {
+  "description": "Soft cottage-cheese discs in chilled saffron milk, topped with pistachio.",
+  "ingredients": [
+   "milk",
+   "sugar",
+   "saffron",
+   "cardamom",
+   "pistachios"
+  ],
+  "grams": 140,
+  "calories": 280,
+  "protein": 9,
+  "carbs": 34,
+  "fat": 12,
+  "fibre": 1,
+  "photo": "rasmalai.jpg"
+ },
+ "Rava Upma": {
+  "description": "Savoury semolina cooked with vegetables, cashews and curry leaves.",
+  "ingredients": [
+   "semolina",
+   "cashews",
+   "mustard seeds",
+   "curry leaves",
+   "green chilli",
+   "peas"
+  ],
+  "grams": 260,
+  "calories": 340,
+  "protein": 8,
+  "carbs": 50,
+  "fat": 12,
+  "fibre": 4,
+  "photo": "rava-upma.jpg"
+ },
+ "Rogan Josh": {
+  "description": "Kashmiri mutton curry, deep red with chilli and fragrant with fennel.",
+  "ingredients": [
+   "mutton",
+   "onion",
+   "Kashmiri chilli",
+   "fennel",
+   "ginger",
+   "garlic",
+   "cardamom"
+  ],
+  "grams": 300,
+  "calories": 390,
+  "protein": 32,
+  "carbs": 8,
+  "fat": 26,
+  "fibre": 2,
+  "photo": "rogan-josh.jpg"
+ },
+ "Schezwan Fried Rice": {
+  "description": "Wok-fried rice and vegetables in a fiery red chilli and garlic sauce.",
+  "ingredients": [
+   "rice",
+   "red chilli",
+   "garlic",
+   "soy sauce",
+   "carrot",
+   "cabbage",
+   "spring onion",
+   "vinegar"
+  ],
+  "grams": 350,
+  "calories": 460,
+  "protein": 9,
+  "carbs": 74,
+  "fat": 14,
+  "fibre": 4,
+  "photo": "schezwan-fried-rice.jpg"
+ },
+ "Sprouts Chaat": {
+  "description": "Fresh sprouted moong with tomato, cucumber, lemon and chaat spices.",
+  "ingredients": [
+   "moong sprouts",
+   "tomato",
+   "cucumber",
+   "lemon",
+   "pomegranate",
+   "black salt",
+   "cumin"
+  ],
+  "grams": 200,
+  "calories": 200,
+  "protein": 12,
+  "carbs": 30,
+  "fat": 3,
+  "fibre": 8,
+  "photo": "sprouts-chaat.jpg"
+ },
+ "Vada Pav": {
+  "description": "Mumbai's favourite: a spicy potato fritter in a soft bun with dry garlic chutney.",
+  "ingredients": [
+   "wheat bun",
+   "potato",
+   "gram flour",
+   "garlic",
+   "peanuts",
+   "green chilli",
+   "mustard seeds"
+  ],
+  "grams": 170,
+  "calories": 340,
+  "protein": 8,
+  "carbs": 46,
+  "fat": 14,
+  "fibre": 5,
+  "photo": "vada-pav.jpg"
+ },
+ "Veg Dum Biryani": {
+  "description": "Basmati rice and vegetables slow-cooked with mint, saffron and cashews.",
+  "ingredients": [
+   "basmati rice",
+   "carrot",
+   "green beans",
+   "peas",
+   "potato",
+   "cashews",
+   "onion",
+   "mint",
+   "saffron"
+  ],
+  "grams": 420,
+  "calories": 520,
+  "protein": 12,
+  "carbs": 78,
+  "fat": 18,
+  "fibre": 7,
+  "photo": "veg-dum-biryani.jpg"
+ },
+ "Veg Hakka Noodles": {
+  "description": "Stir-fried noodles with crunchy vegetables, soy sauce and pepper.",
+  "ingredients": [
+   "wheat noodles",
+   "cabbage",
+   "carrot",
+   "capsicum",
+   "soy sauce",
+   "spring onion",
+   "garlic"
+  ],
+  "grams": 320,
+  "calories": 430,
+  "protein": 11,
+  "carbs": 66,
+  "fat": 14,
+  "fibre": 5,
+  "photo": "veg-hakka-noodles.jpg"
+ },
+ "Veg Manchurian": {
+  "description": "Vegetable dumplings in a tangy, garlicky soy gravy.",
+  "ingredients": [
+   "cabbage",
+   "carrot",
+   "wheat flour",
+   "cornflour",
+   "soy sauce",
+   "garlic",
+   "ginger",
+   "spring onion"
+  ],
+  "grams": 280,
+  "calories": 350,
+  "protein": 8,
+  "carbs": 38,
+  "fat": 18,
+  "fibre": 5,
+  "photo": "veg-manchurian.jpg"
+ },
+ "Veg Thali": {
+  "description": "A full plate: rice, dal, vegetable curries, curd, papad and pickle.",
+  "ingredients": [
+   "rice",
+   "toor dal",
+   "potato",
+   "peas",
+   "cauliflower",
+   "tomato",
+   "onion",
+   "curd",
+   "papad (urad dal)",
+   "mango pickle (mustard oil)"
+  ],
+  "grams": 500,
+  "calories": 590,
+  "protein": 20,
+  "carbs": 88,
+  "fat": 18,
+  "fibre": 13,
+  "photo": "veg-thali.jpg"
+ }
+}
