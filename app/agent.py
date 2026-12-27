@@ -71,11 +71,15 @@ def group(u, a):
 
 def search(u, a):
     """An empty result tempts the AI to invent dishes, so it always gets real ones to offer instead."""
-    if found := core.search(u, **a):
-        return found
+    found = core.search(u, **a)
+    if any(r["match"] == "dish" for r in found):
+        return [r for r in found if r["match"] == "dish"]
+    if found:
+        return {"results": [], "note": "No dish matched. These restaurants only have the word in their NAME: they do not serve "
+                "it. Say so, unless the user asked for the restaurant itself.", "restaurants_by_name": found}
     rest = {k: v for k, v in a.items() if k != "query"}
     for word in [w for w in str(a.get("query", "")).split() if len(w) > 2] + [""]:
-        if similar := core.search(u, word, **rest):
+        if similar := [r for r in core.search(u, word, **rest) if r["match"] == "dish"]:
             break
     return {"results": [], "note": "Nothing matched. Say so. You may offer only the dishes listed in alternatives, "
             "with their exact names, restaurants and prices.", "alternatives": similar[:4]}

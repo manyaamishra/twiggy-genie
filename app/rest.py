@@ -46,6 +46,10 @@ def route(mcp, path, method, auth=True):
 def num(q, key, kind=int):
     return kind(q[key]) if q.get(key) not in (None, "") else None
 
+def filters(q):
+    return {"veg_only": q.get("veg_only") == "true", "max_price": num(q, "max_price"), "max_eta": num(q, "max_eta"),
+            "min_rating": num(q, "min_rating", float) or 0, "min_spice": num(q, "min_spice") or 0}
+
 def profile(u):
     return {**{k: u[k] for k in ("email", "diet", "city", "allergens", "budget")},
             "uncheckable": core.uncheckable(u["allergens"])}
@@ -85,10 +89,14 @@ def register(mcp):
 
     @route(mcp, "/api/restaurants", "GET")
     def restaurants(u, token, body, q):
-        found = core.search(u, q.get("query", ""), q.get("cuisine", ""), q.get("veg_only") == "true",
-                           num(q, "max_price"), num(q, "min_rating", float) or 0, num(q, "max_eta"),
-                           num(q, "min_spice") or 0)
+        whole_city = {"top": 100, "each": 50} if q.get("all") == "true" else {}
+        found = core.search(u, q.get("query", ""), q.get("cuisine", ""), **filters(q), **whole_city)
         return [{**r, "dishes": full(r["dishes"])} for r in found]
+
+    @route(mcp, "/api/search", "GET")
+    def find(u, token, body, q):
+        found = core.find(u, q.get("query", "").strip()[:100], **filters(q))
+        return {"note": found["note"], **{k: [{**r, "dishes": full(r["dishes"])} for r in found[k]] for k in ("restaurants", "named")}}
 
     @route(mcp, "/api/restaurants/{rid}/menu", "GET")
     def menu(u, token, body, q, rid):

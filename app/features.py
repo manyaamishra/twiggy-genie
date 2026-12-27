@@ -7,7 +7,7 @@ def find_dish(u, name):
         return core.DISHES[name]
     q = name.strip().lower()
     local = [d for d in core.DISHES.values() if core.RESTAURANTS[d["restaurant_id"]]["city"] == u["city"]]
-    hits = [d for d in local if d["name"].lower() == q] or [d for d in local if q and q in d["name"].lower()]
+    hits = [d for d in local if d["name"].lower() == q] or [d for d in local if core.matches(q, d)]
     if not hits:
         raise ValueError(f"No restaurant in {u['city']} has a dish called '{name}'. It is missing from the menus, "
                          "not blocked by the user's diet. Restaurant names do not show what they serve")

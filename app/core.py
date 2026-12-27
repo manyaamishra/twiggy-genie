@@ -1,5 +1,5 @@
 """All business rules live here. REST, MCP and the agent call these, so none can skip a guardrail."""
-import hashlib, json, math, os, re, secrets, sqlite3, threading, time
+import difflib, functools, hashlib, json, math, os, re, secrets, sqlite3, threading, time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -169,7 +169,38 @@ def menu(u, rid):
         raise ValueError("Restaurant not available in your city")
     return [view(u, d) for d in DISHES.values() if d["restaurant_id"] == rid and not unsafe(u, d)]
 
-def search(u, query="", cuisine="", veg_only=False, max_price=None, min_rating=0, max_eta=None, min_spice=0):
+split = lambda text: re.findall(r"[a-z0-9]+", text.lower())
+SEARCH_WORDS = {w for t in [*INFO, *(r[k] for r in RESTAURANTS.values() for k in ("name", "cuisine"))] for w in split(t)}
+SWEET = dict.fromkeys(("sweet", "sweets", "meetha", "mithai", "dessert"), "desserts")
+FILLER = {"food", "dish", "dishes", "and", "with", "the", "some", "a"}
+
+@functools.lru_cache(1000)
+def terms(query):
+    """The words to look for, with small spelling mistakes fixed: 'biriyani' -> 'biryani'."""
+    out = []
+    for w in split(re.sub(r"\bnon[ -]?veg\w*", "nonveg", query.lower()[:100])):
+        w = SWEET.get(w, w)
+        if w in FILLER:
+            continue
+        if w not in SEARCH_WORDS and w != "nonveg" and not any(v.startswith(w) for v in SEARCH_WORDS):
+            w = (difflib.get_close_matches(w, SEARCH_WORDS, 1, 0.8) or [w])[0]
+        out.append(w)
+    return out
+
+def in_text(query, text, veg_type=None):
+    """Every word of the query starts a word of the text, or it is the same without spaces ('vadapav')."""
+    if len(joined := "".join(split(query))) > 4 and joined in "".join(split(text)):
+        return True
+    have = split(text)
+    return bool(split(query)) and all(
+        any(h.startswith(t) for h in have) or t == veg_type or (t == "vegetarian" and veg_type == "veg") for t in terms(query))
+
+def matches(query, d):
+    """Does this dish itself fit the search? A restaurant's name says nothing about what it serves."""
+    return in_text(query, KIND[d["id"]] + " " + RESTAURANTS[d["restaurant_id"]]["cuisine"], d["veg_type"])
+
+def search(u, query="", cuisine="", veg_only=False, max_price=None, min_rating=0, max_eta=None, min_spice=0, top=8, each=3):
+    """match says why a restaurant is listed: it serves a matching 'dish', or only its 'name' matches."""
     out = []
     for r in RESTAURANTS.values():
         if r["city"] != u["city"] or not is_open(r) or r["rating"] < min_rating:
@@ -177,14 +208,42 @@ def search(u, query="", cuisine="", veg_only=False, max_price=None, min_rating=0
         if cuisine and cuisine.lower() != r["cuisine"].lower():
             continue
         hits = [x for x in menu(u, r["id"])
-                if (query.lower() in x["name"].lower() or query.lower() in r["name"].lower())
-                and (not veg_only or DISHES[x["dish_id"]]["veg_type"] == "veg")
+                if (not veg_only or DISHES[x["dish_id"]]["veg_type"] == "veg")
                 and (max_price is None or x["price"] <= max_price)
                 and (max_eta is None or x["eta_minutes"] <= max_eta) and x["spice_level"] >= min_spice]
+        match = "dish"
+        if query:
+            if fitting := [x for x in hits if matches(query, DISHES[x["dish_id"]])]:
+                hits = fitting
+            elif in_text(query, r["name"]):
+                match = "name"
+            else:
+                continue
         if hits:
-            out.append({"restaurant_id": r["id"], "name": r["name"], "cuisine": r["cuisine"], "rating": r["rating"],
-                        "dishes": sorted(hits, key=lambda x: -x["rating"])[:3]})
-    return sorted(out, key=lambda r: -r["rating"])[:8]
+            out.append({"restaurant_id": r["id"], "match": match, "name": r["name"], "cuisine": r["cuisine"], "rating": r["rating"],
+                        "dishes": sorted(hits, key=lambda x: -x["rating"])[:each]})
+    return sorted(out, key=lambda r: (r["match"] != "dish", -r["rating"]))[:top]
+
+def find(u, query, **filters):
+    """Search for the web page. When no dish matches, note says why."""
+    found = search(u, query, top=100, each=50, **filters)
+    hits, note = [r for r in found if r["match"] == "dish"], ""
+    if not hits and query:
+        every = [d for d in DISHES.values() if matches(query, d)]
+        place = lambda d: RESTAURANTS[d["restaurant_id"]]
+        here = [d for d in every if place(d)["city"] == u["city"] and is_open(place(d))]
+        if not every:
+            note = f"No dish on Twiggy matches “{query}”."
+        elif not here:
+            cities = sorted({place(d)["city"] for d in every} - {u["city"]})
+            note = f"No open restaurant in {u['city']} serves “{query}” right now." + (f" It's on the menu in {', '.join(cities)}." if cities else "")
+        elif all(unsafe(u, d) for d in here):
+            note = f"{len(here)} dishes match “{query}”, but they're hidden because they don't fit your diet or allergies."
+        else:
+            note = f"There are matches for “{query}”, but not with these filters."
+    elif not hits:
+        note = "Nothing fits these filters. Try removing one."
+    return {"note": note, "restaurants": hits, "named": [r for r in found if r["match"] == "name"]}
 
 def cart(u):
     rows = db.execute("SELECT dish_id,qty FROM carts WHERE user_id=? ORDER BY dish_id", (u["id"],)).fetchall()
