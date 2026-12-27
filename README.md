@@ -31,7 +31,17 @@ Open http://127.0.0.1:8000 and sign up. The microphone button needs Chrome or Ed
 - Something spicy under ₹300, in 30 minutes
 - Why can't I have paneer tikka?
 - Dinner for me, Aisha (Jain) and Neha (no dairy)
+- Is 3 starters and 8 mains too much for 4 people?
 - Kuch meetha bhejo under 150
+
+## What it helps with
+
+- **Ask Genie:** say what you want in your own words, and it finds dishes and fills your cart.
+- **Food Detective:** each dish page shows which ingredient every labelled allergen comes from, and what the estimated nutrition means.
+- **Portion check:** say how many people are eating, and it tells you if the cart looks like too much or too little, with an estimated saving.
+- **Price check:** compares a dish with the same dish nearby, allowing for size. It needs at least 5 similar dishes from 3 restaurants, and otherwise says it can't judge.
+
+Portion sizes, calories and protein are estimates, because the dataset doesn't include them.
 
 ## What keeps you safe
 
@@ -50,7 +60,7 @@ Dish data is made up, and descriptions, ingredients and nutrition are estimates 
 | File | What it does |
 | --- | --- |
 | `app/core.py` | Every rule: accounts, safety checks, cart, orders |
-| `app/features.py` | "Why not" swaps and group planning |
+| `app/features.py` | "Why not" swaps, group planning, portion check and price check |
 | `app/agent.py` | The chat agent and its tools |
 | `app/rest.py` | REST API and web page routes |
 | `app/main.py` | MCP server, and the app's entry point |

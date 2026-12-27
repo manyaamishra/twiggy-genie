@@ -667,7 +667,7 @@ setInterval(() => { $("#query").placeholder = "Search for " + HINTS[++hint % HIN
 function show(node) { $("#log").append(node); node.scrollIntoView({ block: "end" }); return node; }
 const rich = text => text.split(/\*\*(.+?)\*\*/g).map((t, i) => i % 2 ? el("b", "", t) : t.replace(/^[*-] /gm, "• "));  // the AI writes **bold**
 const addMsg = (role, text) => show(el("div", "msg " + role, ...(role === "user" ? [text] : rich(text))));
-for (const c of ["Something spicy under ₹300, in 30 minutes", "High-protein lunch under ₹350", "Dinner for me, Aisha (Jain) and Neha (no dairy)", "Kuch meetha bhejo under 150"])
+for (const c of ["Something spicy under ₹300, in 30 minutes", "High-protein lunch under ₹350", "Dinner for me, Aisha (Jain) and Neha (no dairy)", "Is 3 starters and 8 mains too much for 4 people?", "Kuch meetha bhejo under 150"])
   $("#chips").append(btn("", c, () => send(c)));
 $("#ask").onsubmit = e => { e.preventDefault(); send($("#text").value); };
 async function send(text) {
