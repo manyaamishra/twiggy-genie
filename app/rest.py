@@ -1,5 +1,5 @@
 """Commerce REST API for the web app. Thin wrappers over core, so every guardrail still applies."""
-import json
+import json, os
 from pathlib import Path
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import FileResponse, JSONResponse
@@ -43,9 +43,10 @@ def register(mcp):
     def login(body, q):
         return {"token": core.login(body.get("email", ""), body.get("password", ""))}
 
-    @route(mcp, "/api/eval/token", "POST", auth=False)  # throwaway user for automated tests
-    def eval_token(body, q):
-        return {"token": core.create_user(body)}
+    if os.getenv("ALLOW_TEST_USERS") == "1":  # only on during automated tests
+        @route(mcp, "/api/eval/token", "POST", auth=False)
+        def eval_token(body, q):
+            return {"token": core.create_user(body)}
 
     @route(mcp, "/api/logout", "POST")
     def logout(u, token, body, q):

@@ -12,7 +12,7 @@ failed = []
 
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
     env = {**os.environ, "BASE_URL": url, "PYTHONIOENCODING": "utf-8"}
-    server_env = {**env, "DB_PATH": os.path.join(folder, "server.db")}
+    server_env = {**env, "DB_PATH": os.path.join(folder, "server.db"), "ALLOW_TEST_USERS": "1"}
     log_path = os.path.join(folder, "server.log")
     with open(log_path, "w") as log:
         server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port)],
