@@ -2,6 +2,10 @@
 
 Order food by chatting. Genie finds dishes, fills your cart and plans group meals, in English, Hindi or Hinglish. The code, not the AI, enforces your diet and allergies.
 
+| Home | Chat |
+| --- | --- |
+| ![Home page with dish cards](docs/home.png) | ![Genie planning a group dinner, with the Checked for box](docs/chat.png) |
+
 This is a demo: restaurants, orders and delivery are simulated, and no payment is taken.
 
 ## Run it
@@ -31,6 +35,7 @@ Open http://127.0.0.1:8000 and sign up. The microphone button needs Chrome or Ed
 
 ## What keeps you safe
 
+- **Honest search:** results match the dish itself, not the restaurant's name. If nothing matches, the app says why.
 - **Diet and allergies:** unsafe dishes are left out of searches and menus, and refused by the cart.
 - **Other allergies:** pick Other to type your own, such as garlic. These are matched against each dish's typical ingredients. If we can't check one, the app says so before you order.
 - **Only you can order in the web app:** Genie has no tool that places an order. You tap Yes on the order card.
@@ -64,9 +69,20 @@ Set these in `.env`:
 | `LLM_API_KEY` | none | Your AI key (needed for chat) |
 | `LLM_BASE_URL` | Gemini | Any service that uses the OpenAI chat format |
 | `LLM_MODEL` | `gemini-2.5-flash` | Model name |
+| `CHAT_DAILY_LIMIT` | `300` | Most chat messages a day, for all users together |
 | `DB_PATH` | `twiggy.db` | Where accounts and orders are stored |
 | `ENFORCE_HOURS` | off | Set to `1` to respect restaurant opening hours |
 | `STAGE_SECONDS` | `60` | Seconds between simulated delivery steps |
+
+## Put it online
+
+1. Sign in at https://dashboard.render.com with GitHub.
+2. Choose New, then Blueprint, and pick this repo. Render reads `render.yaml`.
+3. Paste your `LLM_API_KEY` when asked, then deploy.
+
+On Render's free plan the app sleeps after 15 idle minutes and takes about a minute to wake. **Accounts and orders are erased each time it sleeps or restarts.** To keep them, use a paid plan with a disk and point `DB_PATH` to it.
+
+Usage limits: 30 chat messages an hour per person, 10 login attempts per email in 15 minutes, and 60 new accounts an hour.
 
 ## Test it
 
@@ -80,4 +96,4 @@ The test-account route `/api/eval/token` is off unless `ALLOW_TEST_USERS=1`. Nev
 
 ## Credits
 
-Photos are from Wikimedia Commons and show similar dishes. Each author, licence and source is in `app/static/photos/credits.json` and linked on the dish page. The layout is inspired by Phenomenon Studio's GourmetGrove design on Dribbble.
+Photos are from Wikimedia Commons and show similar dishes. Each author, licence and source is in `app/static/photos/credits.json` and linked on the dish page. The layout is inspired by Swiggy Dineout. Twiggy is a demo and is not connected to Swiggy.
