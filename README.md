@@ -106,6 +106,31 @@ This uses a temporary server and database. It needs no AI key and leaves your ow
 
 The test-account route `/api/eval/token` is off unless `ALLOW_TEST_USERS=1`. Never set that online.
 
+## Test login
+
+There is no shared test account. Choose **Sign up** and use any made-up email and password; no email is sent. The free host erases accounts when it sleeps or restarts, so sign up again if a login stops working.
+
+## Feature status
+
+| Feature | Status |
+| --- | --- |
+| Accounts, diet, allergies and budget | Works |
+| Search, dish details, cart and orders | Works |
+| Genie chat | Works, needs an AI key |
+| Swaps, group orders, portion check and price check | Works |
+| MCP server for other AI apps | Works |
+| Nutrition, ingredients and portions | Estimates |
+| Delivery and payment | Delivery is simulated, and no payment is taken |
+| Voice input | Built, not tested |
+| Editing the whole profile, password reset | Not built |
+
+## AI usage log
+
+- **In the app:** Gemini (`gemini-2.5-flash`) powers the Genie chat.
+- **While building:** Claude Code was used heavily for code, page design, tests, bug fixes, dish estimates and documentation. Commits marked `Co-Authored-By: Claude` show where it was credited.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and trade-offs.
+
 ## Credits
 
 Photos are from Wikimedia Commons and show similar dishes. Each author, licence and source is in `app/static/photos/credits.json` and linked on the dish page. The layout is inspired by Swiggy Dineout. Twiggy is a demo and is not connected to Swiggy.
