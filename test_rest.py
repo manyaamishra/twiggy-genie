@@ -33,4 +33,7 @@ assert c.post(f"/api/orders/{order['order_id']}/cancel", headers=h).json()["stat
 
 c.post("/api/logout", headers=h)
 assert c.get("/api/me", headers=h).status_code == 401              # token dead after logout
+guess = {"email": "guess" + email, "password": "wrongpassword"}  # password guessing is cut off
+errors = [c.post("/api/login", json=guess).json()["error"] for _ in range(11)]
+assert "Too many" not in errors[9] and "Too many" in errors[10]
 print("REST PASSED")

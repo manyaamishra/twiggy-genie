@@ -1,9 +1,22 @@
 """Commerce REST API for the web app. Thin wrappers over core, so every guardrail still applies."""
-import json, os
+import json, os, threading, time
 from pathlib import Path
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import FileResponse, JSONResponse
 from . import agent, core, features
+
+recent, recent_lock = {}, threading.Lock()
+
+def limit(name, most, seconds, message):
+    """Refuses more than `most` uses of `name` in the last `seconds`. Kept in memory, so a restart clears it."""
+    now = time.time()
+    with recent_lock:
+        for key in [k for k, (times, span) in recent.items() if times[-1] < now - span]:
+            del recent[key]
+        times = [t for t in recent.get(name, ([], 0))[0] if t > now - seconds]
+        if len(times) >= most:
+            raise ValueError(message)
+        recent[name] = (times + [now], seconds)
 
 def route(mcp, path, method, auth=True):
     """Registers fn at path. Parses JSON, checks the Bearer token, turns ValueError into a 400."""
@@ -43,11 +56,13 @@ def full(dishes):
 def register(mcp):
     @route(mcp, "/api/signup", "POST", auth=False)
     def signup(body, q):
+        limit("signup", 60, 3600, "Too many new accounts right now. Please try again later")
         token = core.create_user(body, body.get("email", ""), body.get("password", ""))
         return {"token": token}
 
     @route(mcp, "/api/login", "POST", auth=False)
     def login(body, q):
+        limit(f"login {str(body.get('email', '')).strip().lower()[:200]}", 10, 900, "Too many login attempts. Please try again in 15 minutes")
         return {"token": core.login(body.get("email", ""), body.get("password", ""))}
 
     if os.getenv("ALLOW_TEST_USERS") == "1":  # only on during automated tests
@@ -120,6 +135,8 @@ def register(mcp):
         text = str(body.get("message", "")).strip()
         if not 0 < len(text) <= 1000:
             raise ValueError("Message must be 1 to 1000 characters")
+        limit(f"chat {u['id']}", 30, 3600, "You've sent a lot of messages. Please try again in an hour")
+        limit("chat", int(os.getenv("CHAT_DAILY_LIMIT", "300")), 86400, "Genie has reached today's limit. You can still order from the menu")
         return agent.chat(u, text)
 
     @route(mcp, "/api/chat", "GET")
