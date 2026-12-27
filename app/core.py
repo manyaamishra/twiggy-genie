@@ -44,9 +44,18 @@ SAME = [("fish",), ("chickpea", "gram flour", "besan", "chana", "sev"), ("corn",
         ("mutton", "lamb", "goat"), ("green bean", "bean"), ("lentil", "dal", "moong", "mung"),
         ("jaggery", "gur"), ("seafood", "fish", "prawn", "crab"), ("eggplant", "brinjal", "aubergine")]
 
+# A dish that only says "fish" could be any of these, so an allergy to one of them blocks it too.
+UNNAMED = {"fish": set("salmon tuna rohu katla hilsa pomfret surmai seer kingfish cod mackerel bangda sardine basa tilapia "
+                       "trout anchovy anchovie bhetki haddock halibut snapper bass".split())}
+
 def words_for(allergy):
     word = allergy.replace("_", " ").lower()
     word = word[:-2] if word.endswith("oes") else word[:-1] if word.endswith("s") and not word.endswith("ss") else word
+    for general, kinds in UNNAMED.items():
+        if word in kinds or word.removesuffix(" " + general) in kinds:
+            return {word, word.removesuffix(" " + general), general}
+        if word == general:
+            return {general} | kinds
     # "seafood" covers fish, but "fish" must not cover crab
     return {word}.union(*(g for g in SAME if word == g[0] or (word in g and "seafood" not in g)))
 
@@ -65,7 +74,8 @@ def clean_allergens(raw):
     for a in raw:
         if not isinstance(a, str) or not re.fullmatch(r"[A-Za-z][A-Za-z _-]{1,29}", a.strip()):  # also reaches the AI prompt
             raise ValueError("Write each allergy in English letters, 2 to 30 characters")
-        out |= {"peanut", "tree_nut"} if a.strip().lower() == "nuts" else {norm(a)}
+        a = re.sub(r"^no\s+", "", a.strip(), flags=re.I)  # "no salmon" means salmon
+        out |= {"peanut", "tree_nut"} if a.lower() == "nuts" else {norm(a)}
     return sorted(out)
 
 def hash_pw(pw, salt=None):
@@ -128,7 +138,7 @@ def unsafe(u, d):
         return f"contains your allergen: {', '.join(sorted(hit))}"
     for a in u["allergens"]:
         if a not in STANDARD and has_food(KIND[d["id"]], a):
-            return f"usually contains your allergen: {a.replace('_', ' ')}"
+            return f"may contain your allergen: {a.replace('_', ' ')}"
 
 def is_open(r):
     if not r["is_open"]:
