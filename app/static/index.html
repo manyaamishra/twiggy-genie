@@ -66,11 +66,14 @@
   nav { display:flex; background:var(--card); border-top:1px solid var(--line); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
   nav button { flex:1; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:13px; color:var(--muted); border-radius:12px; }
   nav .on { color:var(--green); font-weight:600; }
-  #ring { position:absolute; right:18px; bottom:92px; width:62px; height:62px; border-radius:50%; border:3px solid #fff; background:#160f22; display:grid; place-items:center; box-shadow:0 6px 20px #000a; z-index:3; }
-  #ring::before { content:""; width:36px; height:36px; border-radius:50%; background:conic-gradient(#ff6a3d,#ff3d9a,#8b4dff,#ff6a3d); -webkit-mask:radial-gradient(circle,#0000 11px,#000 12px); mask:radial-gradient(circle,#0000 11px,#000 12px); }
+  #ring { position:absolute; right:18px; bottom:98px; min-height:54px; padding:6px 20px 6px 10px; border-radius:99px; border:2px solid #fff; background:#160f22; color:#fff; font-size:17px; font-weight:600; display:flex; align-items:center; gap:10px; box-shadow:0 6px 20px #000a; z-index:3; }
+  .askbox { margin-top:18px; border:1px solid #6c4a86; border-radius:24px; padding:18px; background:radial-gradient(110% 130% at 100% 0,#4a1c4f,#0000 65%),#17111f; }
+  .askbox h2 { font-size:22px; font-weight:600; } .askbox form { display:flex; gap:10px; margin:12px 0 8px; } .askbox .field { background:var(--bg); min-height:50px; }
+  .askbox .try { min-height:44px; text-align:left; color:#e3c9ff; font-size:16px; } .askbox .try b { font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+  #ring i { width:34px; height:34px; border-radius:50%; background:conic-gradient(#ff6a3d,#ff3d9a,#8b4dff,#ff6a3d); -webkit-mask:radial-gradient(circle,#0000 11px,#000 12px); mask:radial-gradient(circle,#0000 11px,#000 12px); }
 
   /* home */
-  .modes { display:flex; gap:6px; margin:4px -20px 0; padding:0 12px; border-bottom:1px solid var(--line); }
+  .modes { display:flex; gap:6px; margin:20px -20px 0; padding:0 12px; border-bottom:1px solid var(--line); }
   .modes button { flex:1; height:92px; border:1px solid var(--line); border-bottom:0; border-radius:18px 18px 0 0; background:#111316; color:var(--muted); font-size:15px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
   .modes .on { background:var(--soft); color:#fff; font-weight:600; }
   .modes .pic { width:46px; height:46px; border-radius:50%; }
@@ -213,7 +216,7 @@
     <div id="orders" class="narrow hidden"></div>
     <div id="profile" class="narrow hidden"></div>
   </main>
-  <button id="ring" type="button" aria-label="Ask Genie"></button>
+  <button id="ring" type="button"><i></i>Ask Genie</button>
   <nav id="nav" aria-label="Main"></nav>
 </section>
 <div id="toast" class="hidden" role="status"></div>
@@ -526,6 +529,16 @@ function browse({ q = "", on = [], cuisine = "", sort = "rating" } = {}) {
   $("#query").value = q; menu.on = new Set(on); menu.cuisine = cuisine; menu.sort = sort;
   go("menu"); guard(renderMenu)();
 }
+function askBox() {
+  const input = el("input", "field"), form = el("form", "", input, el("button", "btn main", "Ask"));
+  input.id = "ask-home"; input.maxLength = 1000; input.autocomplete = "off"; input.placeholder = "What do you feel like eating?";
+  input.setAttribute("aria-label", "Ask Genie what you feel like eating");
+  const ask = text => { if (text.trim()) { go("genie"); send(text); } };
+  form.onsubmit = e => { e.preventDefault(); ask(input.value); };
+  const idea = (me.diet === "nonveg" ? "spicy food" : "spicy veg food") + " under ₹300";
+  const hint = btn("try", "Try: ", () => ask(idea)); hint.append(el("b", "", idea));
+  return el("section", "askbox", el("h2", "", "Ask Genie"), el("p", "muted", "Say it your way. Genie finds dishes that are safe for you and fills your cart."), form, hint);
+}
 function renderHome() {
   const here = Object.keys(CUISINES).filter(c => places.some(r => r.cuisine === c));
   if (!places.length) { $("#home").replaceChildren(el("p", "note", "No open restaurant in " + me.city + " has food that fits your profile right now.")); return; }
@@ -545,7 +558,7 @@ function renderHome() {
   const combos = variety(dishes.filter(d => d.name.includes("Combo"))).slice(0, 8);
   const feature = r => opens("feature", "", () => openPlace(r), pic(face(r)), el("div", "info", rate(r.rating), el("h3", "", r.name), el("div", "muted", r.cuisine + " · " + fast(r) + " min"), el("div", "teal", r.dishes.length + " dishes fit your profile")));
   const top = el("div", "rail", ...list.slice(0, 6).map(feature));
-  $("#home").replaceChildren(modes,
+  $("#home").replaceChildren(askBox(), modes,
     el("section", "part", hero, withDots(hero)),
     part("Explore Twiggy", el("div", "rail", quick("Under ₹200", "vada-pav"), quick("Under 30 min", "idli-sambar"), quick("High protein", "paneer-tikka-salad"), quick("Spicy", "chole-bhature"))),
     part("In the spotlight", el("div", "rail", ...list.slice(0, 10).map(spot)), () => browse({ cuisine: tab })),
