@@ -488,7 +488,16 @@ const kind = d => d.name.replace(/ \(.*\)$/, "");
 const variety = list => { const seen = new Set(); return list.filter(d => !seen.has(kind(d)) && seen.add(kind(d))); };
 const photo = name => pic({ photo: name + ".jpg", name });
 const low = r => Math.min(...r.dishes.map(d => d.price)), fast = r => Math.min(...r.dishes.map(d => d.eta_minutes));
-const face = r => { const v = variety(r.dishes); return v[parseInt(r.restaurant_id.slice(1), 10) % v.length]; };  // so neighbours don't all show the same dish
+/* gives each restaurant a dish photo that none of the few cards before it uses, where its menu allows */
+function faced(list, draw) {
+  const used = [];
+  return list.map(r => {
+    const mine = variety(r.dishes), near = used.slice(-5);
+    const d = mine.find(x => !near.includes(x.photo)) || mine.sort((a, b) => used.lastIndexOf(a.photo) - used.lastIndexOf(b.photo))[0];
+    used.push(d.photo);
+    return draw(r, d);
+  });
+}
 const rate = n => el("span", "rate", icon("star"), Number(n).toFixed(1));
 const opens = (cls, label, onclick, ...kids) => { const b = btn(cls, "", onclick, label); b.append(...kids); return b; };
 let places = [], tab = "";
@@ -516,9 +525,9 @@ function cards(list, wrap) {
     return el("div", "card", o, heart(d), el("div", "foot", el("div", "between", el("b", "", rupees(d.price)), star(d.rating)), el("div", "between", el("span", "muted", d.eta_minutes + " min"), stepper(d))));
   }));
 }
-const mini = r => opens("mini", "", () => openPlace(r), pic(face(r)), el("div", "", el("div", "cut", r.name), el("div", "muted cut", star(r.rating), " · " + fast(r) + " min · " + r.cuisine), el("div", "teal", "From " + rupees(low(r)))));
-const big = r => { const d = face(r); return el("div", "big", opens("open", "", () => openPlace(r), el("div", "shot", pic(d), el("div", "flag", r.dishes.length + (r.dishes.length === 1 ? " dish fits you" : " dishes fit you"))),
-  el("div", "text", el("div", "between", el("h3", "", r.name), star(r.rating)), el("div", "muted", r.cuisine + " · " + fast(r) + " min · from " + rupees(low(r)))))); };
+const mini = (r, d) => opens("mini", "", () => openPlace(r), pic(d), el("div", "", el("div", "cut", r.name), el("div", "muted cut", star(r.rating), " · " + fast(r) + " min · " + r.cuisine), el("div", "teal", "From " + rupees(low(r)))));
+const big = (r, d) => el("div", "big", opens("open", "", () => openPlace(r), el("div", "shot", pic(d), el("div", "flag", r.dishes.length + (r.dishes.length === 1 ? " dish fits you" : " dishes fit you"))),
+  el("div", "text", el("div", "between", el("h3", "", r.name), star(r.rating)), el("div", "muted", r.cuisine + " · " + fast(r) + " min · from " + rupees(low(r))))));
 
 async function loadPlaces() {
   places = await api("/api/restaurants?all=true");
@@ -550,18 +559,18 @@ function renderHome() {
     slide("quinoa-salad", "#0b3a25", "High-protein picks", "Dishes with 20g of protein or more", "See dishes", () => browse({ on: ["High protein"] })),
     slide("jeera-rice", "#3d1d05", "Lunch under ₹200", "Good food, small bill", "See dishes", () => browse({ on: ["Under ₹200"] })));
   const quick = (name, img) => opens("quick", "", () => browse({ on: [name] }), el("span", "", name), photo(img));
-  const spot = r => { const d = face(r); return el("div", "spot", opens("open", "", () => openPlace(r), el("div", "shot", pic(d), rate(r.rating)), el("h3", "cut", r.name), el("div", "muted cut", fast(r) + " min · " + r.cuisine), el("div", "teal", "From " + rupees(low(r))))); };
+  const spot = (r, d) => el("div", "spot", opens("open", "", () => openPlace(r), el("div", "shot", pic(d), rate(r.rating)), el("h3", "cut", r.name), el("div", "muted cut", fast(r) + " min · " + r.cuisine), el("div", "teal", "From " + rupees(low(r)))));
   const mood = (name, img, how) => opens("mood", "", () => browse(how), el("span", "", name), photo(img));
-  const board = (title, text, sorted, sort) => el("div", "board", el("div", "between", el("h3", "", title), btn("round", icon("next"), () => browse({ sort, cuisine: tab }), "See all: " + title)), el("div", "muted", text), ...sorted.slice(0, 4).map(mini));
+  const board = (title, text, sorted, sort) => el("div", "board", el("div", "between", el("h3", "", title), btn("round", icon("next"), () => browse({ sort, cuisine: tab }), "See all: " + title)), el("div", "muted", text), ...faced(sorted.slice(0, 4), mini));
   const by = f => [...list].sort((a, b) => f(a) - f(b));
   const deals = el("div", "rail", ...variety(dishes.filter(d => d.rating >= 4).sort((a, b) => a.price - b.price)).slice(0, 5).map(d => opens("deal", "", () => openDish(d.dish_id), el("div", "", el("div", "", d.restaurant), el("b", "", d.name), el("div", "teal", rupees(d.price) + " · rated " + d.rating)), pic(d))));
   const combos = variety(dishes.filter(d => d.name.includes("Combo"))).slice(0, 8);
-  const feature = r => opens("feature", "", () => openPlace(r), pic(face(r)), el("div", "info", rate(r.rating), el("h3", "", r.name), el("div", "muted", r.cuisine + " · " + fast(r) + " min"), el("div", "teal", r.dishes.length + " dishes fit your profile")));
-  const top = el("div", "rail", ...list.slice(0, 6).map(feature));
+  const feature = (r, d) => opens("feature", "", () => openPlace(r), pic(d), el("div", "info", rate(r.rating), el("h3", "", r.name), el("div", "muted", r.cuisine + " · " + fast(r) + " min"), el("div", "teal", r.dishes.length + " dishes fit your profile")));
+  const top = el("div", "rail", ...faced(list.slice(0, 6), feature));
   $("#home").replaceChildren(askBox(), modes,
     el("section", "part", hero, withDots(hero)),
     part("Explore Twiggy", el("div", "rail", quick("Under ₹200", "vada-pav"), quick("Under 30 min", "idli-sambar"), quick("High protein", "paneer-tikka-salad"), quick("Spicy", "chole-bhature"))),
-    part("In the spotlight", el("div", "rail", ...list.slice(0, 10).map(spot)), () => browse({ cuisine: tab })),
+    part("In the spotlight", el("div", "rail", ...faced(list.slice(0, 10), spot)), () => browse({ cuisine: tab })),
     part("What's your mood today?", el("div", "rail two", ...here.map(c => mood(c, CUISINES[c], { cuisine: c })), mood("Quick bites", "bhel-puri", { on: ["Under 30 min"] }), mood("Something spicy", "mysore-masala-dosa", { on: ["Spicy"] }), mood("Easy on the wallet", "pav-bhaji", { sort: "price" }))),
     part("Good places to start", el("div", "rail", board("Fastest", "Quickest to your door", by(fast), "fast"), board("Best rated", "What people like most", by(r => -r.rating), "rating"), board("Lowest prices", "Dishes that cost the least", by(low), "price"))),
     part("Great value today", deals), withDots(deals),
@@ -570,7 +579,7 @@ function renderHome() {
       el("div", "rail", ...combos.map(d => opens("poster", "", () => openDish(d.dish_id), el("div", "shot", pic(d), el("div", "tagline", rupees(d.price))), el("h3", "cut", d.name), el("div", "muted cut", d.restaurant)))),
       btn("btn wide", "Ask Genie to plan", planGroup)) : "",
     part("Featured restaurants", top), withDots(top),
-    el("section", "part", toolbar(false), el("div", "head", el("h2", "", list.length + (list.length === 1 ? " restaurant to explore" : " restaurants to explore"))), el("div", "bigs", ...list.slice(0, 6).map(big)),
+    el("section", "part", toolbar(false), el("div", "head", el("h2", "", list.length + (list.length === 1 ? " restaurant to explore" : " restaurants to explore"))), el("div", "bigs", ...faced(list.slice(0, 6), big)),
       list.length > 6 && btn("btn wide", "See all " + list.length, () => browse({ cuisine: tab }))));
   $("#home > section:last-child > .btn")?.style.setProperty("margin-top", "24px");
 }
@@ -607,9 +616,9 @@ async function renderMenu() {
   const out = [toolbar(true)];
   if (list.length) {
     if (narrowed) out.push(title(count(dishes.length, "dish").replace("dishs", "dishes") + (q ? " for “" + q + "”" : "")), cards((q ? dishes : variety(dishes)).slice(0, 24), true));
-    out.push(title(narrowed ? count(list.length, "restaurant") + (list.length === 1 ? " serves this" : " serve this") : count(list.length, "restaurant") + " to explore"), el("div", "bigs", ...list.map(big)));
+    out.push(title(narrowed ? count(list.length, "restaurant") + (list.length === 1 ? " serves this" : " serve this") : count(list.length, "restaurant") + " to explore"), el("div", "bigs", ...faced(list, big)));
   } else out.push(el("p", "note", note));
-  if (named.length) out.push(title(list.length ? "Also called “" + q + "”" : "Restaurants with “" + q + "” in the name"), el("p", "muted", "Matched by name only. Check what each one serves."), el("div", "bigs", ...named.map(mini)));
+  if (named.length) out.push(title(list.length ? "Also called “" + q + "”" : "Restaurants with “" + q + "” in the name"), el("p", "muted", "Matched by name only. Check what each one serves."), el("div", "bigs", ...faced(named, mini)));
   if (!list.length && places.length) out.push(title("Popular in " + me.city + " instead"), cards(variety(places.flatMap(r => r.dishes).sort((a, b) => b.rating - a.rating)).slice(0, 8), true));
   $("#menu").replaceChildren(...out);
 }
