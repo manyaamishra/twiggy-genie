@@ -153,6 +153,7 @@
   .chips { display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px; scrollbar-width:none; } .chips button { flex:none; min-height:44px; padding:8px 14px; border-radius:14px; background:var(--tint); color:var(--green); font-size:15px; }
   #ask { display:flex; gap:8px; } #mic.on { background:#b42318; }
   .box { align-self:flex-start; width:min(400px,100%); border:1px solid var(--line); background:var(--card); border-radius:20px; padding:14px 16px; } .box.confirm { border:2px solid var(--green); } .box .title { font-weight:600; font-size:17px; }
+  .box.detect { width:100%; margin-top:16px; display:grid; gap:8px; } .detect ul { margin:4px 0; padding-left:20px; } .detect .warn { margin:0; }
   .box.portions { width:100%; margin:12px 0; display:grid; gap:10px; } .box.portions p { margin:0; }
   .row { display:flex; justify-content:space-between; gap:12px; padding:4px 0; } .row span:last-child { text-align:right; } .row.total { border-top:1px solid var(--line); margin:6px 0; padding-top:9px; font-weight:600; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
@@ -468,6 +469,7 @@ const openDish = guard(async id => {
   const { dialog, page, scroll } = popup(heart(d));
   scroll.prepend(el("div", "hero", pic(d)));
   const line = (a, b) => el("div", "line", el("span", "", a), el("span", "", b));
+  const price = el("div", "box detect", el("div", "title", "Price check"), el("p", "muted", "Comparing similar dishes…"));
   const tile = (n, name) => el("div", "", el("b", "", n + "g"), name);
   page.append(
     el("div", "between", el("h1", "", mark(d.veg_type), d.name), star(d.rating)),
@@ -475,6 +477,9 @@ const openDish = guard(async id => {
     el("div", "facts", el("span", "", "About ", el("b", "", d.calories + " kcal")), el("span", "", "Arrives in ", el("b", "", d.eta_minutes + " min"))),
     d.blocked ? el("div", "warn", "Not for you: " + d.blocked) : "",
     el("h2", "", "Nutrition (estimated)"), el("div", "grid4", tile(d.protein, "Protein"), tile(d.carbs, "Carbs"), tile(d.fat, "Fat"), tile(d.fibre, "Fibre")),
+    el("div", "box detect", el("div", "title", "Food Detective"), el("div", "muted", "Know what you're actually eating"), el("ul", "", ...d.facts.map(f => el("li", "", f))),
+      btn("btn", "Ask Genie about this dish", () => { dialog.close(); document.querySelectorAll("dialog").forEach(x => x.close()); go("genie"); send("Tell me about " + d.name + " from " + d.restaurant + ": what's in it, and is it a fair price?"); })),
+    price,
     el("h2", "", "Key ingredients"), el("div", "tags", ...d.ingredients.map(i => el("span", "tag", i))),
     el("h2", "", "Allergens"), el("div", "tags", ...(d.allergens.length ? d.allergens.map(a => el("span", "tag", nice(a))) : [el("span", "muted", "None of the seven we label: " + COMMON.map(nice).join(", "))])),
     el("h2", "", "Details"),
@@ -486,6 +491,13 @@ const openDish = guard(async id => {
   const buy = el("div", "buy", el("b", "", rupees(d.price)));
   if (!d.blocked && d.is_open) { const s = stepper(d); s.style.marginLeft = "auto"; buy.append(s); } else buy.append(el("span", "muted", d.blocked ? "Blocked for your diet or allergies" : "Closed now"));
   dialog.append(buy);
+  api("/api/dishes/" + id + "/price").then(r => {
+    const option = (x, why) => opens("mini", "", () => openDish(x.dish_id), pic(x), el("div", "", el("div", "", x.name), el("div", "muted", why), el("div", "teal", rupees(x.price) + ", " + rupees(x.saves) + " less")));
+    price.replaceChildren(el("div", "title", "Price check"), el("p", r.verdict === "higher" ? "warn" : "", r.message),
+      ...(r.better_value.length ? [el("div", "title", "Same dish, similar size or bigger"), ...r.better_value.map(x => option(x, x.restaurant + " · rated " + x.rating))] : []),
+      ...(r.similar_here.length ? [el("div", "title", "Similar and cheaper here"), ...r.similar_here.map(x => option(x, "Shares several ingredients"))] : []),
+      el("div", "muted", r.basis));
+  }).catch(e => price.lastChild.textContent = e.message);
   const more = (await api("/api/restaurants/" + d.restaurant_id + "/menu")).filter(x => kind(x) !== kind(d));
   if (more.length) page.lastChild.before(el("h2", "", "More from " + d.restaurant), cards(variety(more).slice(0, 6)));
   credits ??= await fetch("/photos/credits.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
