@@ -451,7 +451,7 @@ const openDish = guard(async id => {
     el("p", "muted", d.description),
     el("div", "facts", el("span", "", "About ", el("b", "", d.calories + " kcal")), el("span", "", "Arrives in ", el("b", "", d.eta_minutes + " min"))),
     d.blocked ? el("div", "warn", "Not for you: " + d.blocked) : "",
-    el("h2", "", "Nutrition"), el("div", "grid4", tile(d.protein, "Protein"), tile(d.carbs, "Carbs"), tile(d.fat, "Fat"), tile(d.fibre, "Fibre")),
+    el("h2", "", "Nutrition (estimated)"), el("div", "grid4", tile(d.protein, "Protein"), tile(d.carbs, "Carbs"), tile(d.fat, "Fat"), tile(d.fibre, "Fibre")),
     el("h2", "", "Key ingredients"), el("div", "tags", ...d.ingredients.map(i => el("span", "tag", i))),
     el("h2", "", "Allergens"), el("div", "tags", ...(d.allergens.length ? d.allergens.map(a => el("span", "tag", nice(a))) : [el("span", "muted", "None of the seven we label: " + COMMON.map(nice).join(", "))])),
     el("h2", "", "Details"),
@@ -476,7 +476,7 @@ const openPlace = guard(async r => {
   page.append(el("div", "between", el("h1", "", r.name), star(r.rating)), el("p", "muted", r.cuisine + " · " + list.length + " dishes that fit your profile"));
   for (const d of list) {
     const o = btn("open", el("h3", "", mark(d.veg_type), d.name), () => openDish(d.dish_id));
-    o.append(el("div", "", rupees(d.price) + " · ", star(d.rating)), el("div", "muted", d.calories + " kcal · " + d.protein + "g protein"), el("div", "muted clip", d.description),
+    o.append(el("div", "", rupees(d.price) + " · ", star(d.rating)), el("div", "muted", "Est. " + d.calories + " kcal, " + d.protein + "g protein"), el("div", "muted clip", d.description),
       el("div", "muted", d.allergens.length ? "Contains " + d.allergens.map(nice).join(", ") : "No labelled allergens"));
     page.append(el("div", "dish", o, el("div", "side", pic(d), stepper(d))));
   }
@@ -521,7 +521,7 @@ function withDots(scroller) {
 function cards(list, wrap) {
   return el("div", wrap ? "cards wrap" : "cards", ...list.map(d => {
     const o = btn("open", pic(d), () => openDish(d.dish_id));
-    o.append(el("div", "body", el("h3", "", mark(d.veg_type), d.name), el("div", "muted cut", d.restaurant), el("div", "muted clip", d.description), el("div", "muted", d.calories + " kcal · " + d.protein + "g protein")));
+    o.append(el("div", "body", el("h3", "", mark(d.veg_type), d.name), el("div", "muted cut", d.restaurant), el("div", "muted clip", d.description), el("div", "muted", "Est. " + d.calories + " kcal, " + d.protein + "g protein")));
     return el("div", "card", o, heart(d), el("div", "foot", el("div", "between", el("b", "", rupees(d.price)), star(d.rating)), el("div", "between", el("span", "muted", d.eta_minutes + " min"), stepper(d))));
   }));
 }
@@ -556,7 +556,7 @@ function renderHome() {
   const list = places.filter(r => !tab || r.cuisine === tab), dishes = list.flatMap(r => r.dishes).sort((a, b) => b.rating - a.rating);
   const slide = (img, tone, title, text, action, fn) => { const s = el("div", "slide", photo(img), el("h2", "", title), el("p", "", text), btn("btn pill", action, fn)); s.style.setProperty("--tone", tone); return s; };
   const hero = el("div", "rail", slide("veg-thali", "#4a0a12", "Dinner for everyone", "Tell Genie who's eating and what they can't have", "Plan a group meal", planGroup),
-    slide("quinoa-salad", "#0b3a25", "High-protein picks", "Dishes with 20g of protein or more", "See dishes", () => browse({ on: ["High protein"] })),
+    slide("quinoa-salad", "#0b3a25", "High-protein picks", "About 20g or more, estimated from typical recipes", "See dishes", () => browse({ on: ["High protein (est.)"] })),
     slide("jeera-rice", "#3d1d05", "Lunch under ₹200", "Good food, small bill", "See dishes", () => browse({ on: ["Under ₹200"] })));
   const quick = (name, img) => opens("quick", "", () => browse({ on: [name] }), el("span", "", name), photo(img));
   const spot = (r, d) => el("div", "spot", opens("open", "", () => openPlace(r), el("div", "shot", pic(d), rate(r.rating)), el("h3", "cut", r.name), el("div", "muted cut", fast(r) + " min · " + r.cuisine), el("div", "teal", "From " + rupees(low(r)))));
@@ -569,7 +569,7 @@ function renderHome() {
   const top = el("div", "rail", ...faced(list.slice(0, 6), feature));
   $("#home").replaceChildren(askBox(), modes,
     el("section", "part", hero, withDots(hero)),
-    part("Explore Twiggy", el("div", "rail", quick("Under ₹200", "vada-pav"), quick("Under 30 min", "idli-sambar"), quick("High protein", "paneer-tikka-salad"), quick("Spicy", "chole-bhature"))),
+    part("Explore Twiggy", el("div", "rail", quick("Under ₹200", "vada-pav"), quick("Under 30 min", "idli-sambar"), quick("High protein (est.)", "paneer-tikka-salad"), quick("Spicy", "chole-bhature"))),
     part("In the spotlight", el("div", "rail", ...faced(list.slice(0, 10), spot)), () => browse({ cuisine: tab })),
     part("What's your mood today?", el("div", "rail two", ...here.map(c => mood(c, CUISINES[c], { cuisine: c })), mood("Quick bites", "bhel-puri", { on: ["Under 30 min"] }), mood("Something spicy", "mysore-masala-dosa", { on: ["Spicy"] }), mood("Easy on the wallet", "pav-bhaji", { sort: "price" }))),
     part("Good places to start", el("div", "rail", board("Fastest", "Quickest to your door", by(fast), "fast"), board("Best rated", "What people like most", by(r => -r.rating), "rating"), board("Lowest prices", "Dishes that cost the least", by(low), "price"))),
@@ -585,7 +585,7 @@ function renderHome() {
 }
 
 /* the menu page: one set of choices, always shown as pressed buttons, so results never surprise */
-const FILTERS = { "Veg only": { veg_only: true }, "Under ₹200": { max_price: 200 }, "Under 30 min": { max_eta: 30 }, "High protein": d => d.protein >= 20, "Spicy": { min_spice: 3 }, "Rated 4+": { min_rating: 4 } };
+const FILTERS = { "Veg only": { veg_only: true }, "Under ₹200": { max_price: 200 }, "Under 30 min": { max_eta: 30 }, "High protein (est.)": d => d.protein >= 20, "Spicy": { min_spice: 3 }, "Rated 4+": { min_rating: 4 } };
 const SORTS = { rating: ["Best rated", r => -r.rating], fast: ["Fastest", fast], price: ["Lowest price", low] };
 const menu = { on: new Set(), cuisine: "", sort: "rating", run: 0 };
 function toolbar(live) {
