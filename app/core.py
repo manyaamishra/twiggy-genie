@@ -1,5 +1,5 @@
 """All business rules live here. REST, MCP and the agent call these, so none can skip a guardrail."""
-import hashlib, json, math, os, secrets, sqlite3, threading, time
+import hashlib, json, math, os, re, secrets, sqlite3, threading, time
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -7,6 +7,9 @@ from zoneinfo import ZoneInfo
 DATA = Path(__file__).parent.parent / "data"
 load = lambda f: {x["id"]: x for x in json.loads((DATA / f).read_text())}
 RESTAURANTS, DISHES = load("restaurants.json"), load("dishes.json")
+INFO = json.loads((DATA / "dish_info.json").read_text(encoding="utf-8"))  # typical recipe and nutrition, by dish kind
+KIND = {i: re.sub(r" \(.*\)$", "", d["name"]) for i, d in DISHES.items()}  # "Pav Bhaji (Large)" -> "Pav Bhaji"
+PORTION = {"(Large)": 1.5, "(Combo)": 1.3}  # rough guess at how much bigger these are than a regular
 CITY = {}  # city -> centroid, used as the default delivery address
 for c in {r["city"] for r in RESTAURANTS.values()}:
     rs = [r for r in RESTAURANTS.values() if r["city"] == c]
@@ -29,7 +32,41 @@ CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, user_id INTEGER, cart TEX
 sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
 ALIASES = {"peanuts": "peanut", "nuts": "tree_nut", "tree_nuts": "tree_nut", "milk": "dairy", "lactose": "dairy",
            "wheat": "gluten", "soya": "soy", "eggs": "egg", "prawn": "shellfish", "prawns": "shellfish"}
+ALIASES |= {w: a for a, words in {
+    "dairy": "cheese paneer curd yogurt yoghurt butter ghee cream lactose_intolerance", "gluten": "maida semolina",
+    "tree_nut": "cashew cashews almond almonds pistachio pistachios walnut walnuts", "soy": "tofu soy_sauce",
+    "peanut": "groundnut groundnuts", "shellfish": "shrimp shrimps crab crabs lobster"}.items() for w in words.split()}
 norm = lambda a: ALIASES.get(k := a.strip().lower().replace(" ", "_"), k)
+STANDARD = {norm(a) for d in DISHES.values() for a in d["allergens"]}  # labelled on every dish
+# Any other allergy is looked up in the dish's name and typical ingredients. Different words for the same food:
+SAME = [("fish",), ("chickpea", "gram flour", "besan", "chana", "sev"), ("corn", "cornflour", "maize"),
+        ("capsicum", "bell pepper"), ("chilli", "chili", "chile"), ("coriander", "cilantro"),
+        ("mutton", "lamb", "goat"), ("green bean", "bean"), ("lentil", "dal", "moong", "mung"),
+        ("jaggery", "gur"), ("seafood", "fish", "prawn", "crab"), ("eggplant", "brinjal", "aubergine")]
+
+def words_for(allergy):
+    word = allergy.replace("_", " ").lower()
+    word = word[:-2] if word.endswith("oes") else word[:-1] if word.endswith("s") and not word.endswith("ss") else word
+    # "seafood" covers fish, but "fish" must not cover crab
+    return {word}.union(*(g for g in SAME if word == g[0] or (word in g and "seafood" not in g)))
+
+def has_food(kind, allergy):
+    text = " ".join([kind, *INFO[kind]["ingredients"]]).lower()
+    return any(re.search(r"\b" + re.escape(w), text) for w in words_for(allergy))
+
+def uncheckable(allergens):
+    """Allergies that match no known ingredient, so nobody can filter for them."""
+    return [a for a in allergens if a not in STANDARD and not any(has_food(k, a) for k in INFO)]
+
+def clean_allergens(raw):
+    if not isinstance(raw, list) or len(raw) > 20:
+        raise ValueError("Allergens must be a list of up to 20")
+    out = set()
+    for a in raw:
+        if not isinstance(a, str) or not re.fullmatch(r"[A-Za-z][A-Za-z _-]{1,29}", a.strip()):  # also reaches the AI prompt
+            raise ValueError("Write each allergy in English letters, 2 to 30 characters")
+        out |= {"peanut", "tree_nut"} if a.strip().lower() == "nuts" else {norm(a)}
+    return sorted(out)
 
 def hash_pw(pw, salt=None):
     salt = salt or secrets.token_bytes(16)  # scrypt is slow on purpose, so stolen hashes are hard to crack
@@ -49,7 +86,7 @@ def create_user(p, email=None, password=None):
     if budget is not None and (not isinstance(budget, int) or budget <= 0):
         raise ValueError("Budget must be a positive whole number")
     profile = {"diet": p["diet"], "city": city, "budget": budget,
-               "allergens": sorted({norm(a) for a in p.get("allergens", []) if a.strip()})}
+               "allergens": clean_allergens(p.get("allergens") or [])}
     if email is not None:
         email = email.strip().lower()
         if "@" not in email or len(password or "") < 8:
@@ -60,6 +97,11 @@ def create_user(p, email=None, password=None):
     except sqlite3.IntegrityError:
         raise ValueError("Email already registered")
     return new_token(cur.lastrowid)
+
+def set_allergens(u, allergens):
+    profile = {k: u[k] for k in ("diet", "city", "budget")} | {"allergens": clean_allergens(allergens)}
+    db.execute("UPDATE users SET profile=? WHERE id=?", (json.dumps(profile), u["id"]))
+    return {**u, **profile}
 
 def login(email, password):
     row = db.execute("SELECT id,pw_hash FROM users WHERE email=?", (str(email).strip().lower(),)).fetchone()
@@ -84,6 +126,9 @@ def unsafe(u, d):
     found = {norm(a) for a in d["allergens"]} | ({"egg"} if d["veg_type"] == "egg" else set())
     if hit := found & set(u["allergens"]):
         return f"contains your allergen: {', '.join(sorted(hit))}"
+    for a in u["allergens"]:
+        if a not in STANDARD and has_food(KIND[d["id"]], a):
+            return f"usually contains your allergen: {a.replace('_', ' ')}"
 
 def is_open(r):
     if not r["is_open"]:
@@ -104,6 +149,20 @@ def view(u, d):  # whitelist of fields: free-text descriptions never reach any L
     return {"dish_id": d["id"], "name": d["name"], "restaurant": r["name"], "price": d["price"],
             "veg_type": d["veg_type"], "spice_level": d["spice_level"],
             "rating": d["rating"], "eta_minutes": eta(u, r, d["prep_minutes"])}
+
+def about(d):
+    """What the web page shows on a dish card. Nutrition is an estimate for the portion size."""
+    i, size = INFO[KIND[d["id"]]], next((n for s, n in PORTION.items() if s in d["name"]), 1)
+    return {"description": i["description"], "photo": i["photo"], "allergens": sorted({norm(a) for a in d["allergens"]}),
+            "calories": round(i["calories"] * size / 10) * 10,
+            **{k: round(i[k] * size) for k in ("grams", "protein", "carbs", "fat", "fibre")}}
+
+def details(u, dish_id):
+    if not (d := DISHES.get(dish_id)) or (r := RESTAURANTS[d["restaurant_id"]])["city"] != u["city"]:
+        raise ValueError("Dish not available in your city")
+    return {**view(u, d), **about(d), "ingredients": INFO[KIND[dish_id]]["ingredients"], "blocked": unsafe(u, d),
+            "jain_friendly": d["jain_friendly"], "restaurant_id": r["id"], "cuisine": r["cuisine"],
+            "restaurant_rating": r["rating"], "open_hours": r["open_hours"], "is_open": is_open(r)}
 
 def menu(u, rid):
     if not (r := RESTAURANTS.get(rid)) or r["city"] != u["city"]:

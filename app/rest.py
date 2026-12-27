@@ -33,6 +33,13 @@ def route(mcp, path, method, auth=True):
 def num(q, key, kind=int):
     return kind(q[key]) if q.get(key) not in (None, "") else None
 
+def profile(u):
+    return {**{k: u[k] for k in ("email", "diet", "city", "allergens", "budget")},
+            "uncheckable": core.uncheckable(u["allergens"])}
+
+def full(dishes):
+    return [{**x, **core.about(core.DISHES[x["dish_id"]])} for x in dishes]
+
 def register(mcp):
     @route(mcp, "/api/signup", "POST", auth=False)
     def signup(body, q):
@@ -55,17 +62,22 @@ def register(mcp):
 
     @route(mcp, "/api/me", "GET")
     def me(u, token, body, q):
-        return {k: u[k] for k in ("email", "diet", "city", "allergens", "budget")}
+        return profile(u)
+
+    @route(mcp, "/api/me/allergens", "POST")
+    def allergens(u, token, body, q):
+        return profile(core.set_allergens(u, body.get("allergens")))
 
     @route(mcp, "/api/restaurants", "GET")
     def restaurants(u, token, body, q):
-        return core.search(u, q.get("query", ""), q.get("cuisine", ""), q.get("veg_only") == "true",
+        found = core.search(u, q.get("query", ""), q.get("cuisine", ""), q.get("veg_only") == "true",
                            num(q, "max_price"), num(q, "min_rating", float) or 0, num(q, "max_eta"),
                            num(q, "min_spice") or 0)
+        return [{**r, "dishes": full(r["dishes"])} for r in found]
 
     @route(mcp, "/api/restaurants/{rid}/menu", "GET")
     def menu(u, token, body, q, rid):
-        return core.menu(u, rid)
+        return full(core.menu(u, rid))
 
     @route(mcp, "/api/cart", "GET")
     def cart(u, token, body, q):
@@ -95,6 +107,10 @@ def register(mcp):
     def cancel(u, token, body, q, oid):
         return core.cancel(u, oid)
 
+    @route(mcp, "/api/dishes/{did}", "GET")
+    def dish(u, token, body, q, did):
+        return core.details(u, did)
+
     @route(mcp, "/api/dishes/{did}/why-not", "GET")
     def why_not(u, token, body, q, did):
         return features.why_not(u, did)
@@ -115,7 +131,16 @@ def register(mcp):
         agent.reset(u)
         return {"ok": True}
 
-    page = Path(__file__).parent / "static" / "index.html"
+    static = Path(__file__).parent / "static"
+    page = static / "index.html"
+    photos = {i["photo"] for i in core.INFO.values()}
+
+    @mcp.custom_route("/photos/{name}", methods=["GET"])
+    async def photo(request):
+        name = request.path_params["name"]
+        if name == "credits.json" or (name in photos and (static / "photos" / name).exists()):
+            return FileResponse(static / "photos" / name, headers={"Cache-Control": "max-age=86400"})
+        return JSONResponse({"error": "not found"}, 404)
 
     @mcp.custom_route("/", methods=["GET"])
     async def home(request):

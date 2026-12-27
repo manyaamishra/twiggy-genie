@@ -19,7 +19,11 @@ for nut in ("nuts", "peanut", "tree_nut"):  # either kind blocks both
     r = plan({"name": "Ravi", "diet": "nonveg", "allergens": [nut]})
     assert r["checked_for"][1]["allergens"] == ["peanut", "tree_nut"]
 
-for bad in ({"name": "Neha", "diet": "veg"}, {**neha, "allergens": ["mustard"]}):  # missing or uncheckable
+r = plan({**neha, "allergens": ["kiwi", "tomato"]})  # what can be checked still is, and the rest is reported
+assert r["checked_for"][1]["allergens"] == ["tomato"] and r["checked_for"][1]["NOT_checked_ask_restaurant"] == ["kiwi"]
+assert all("tomato" not in core.INFO[core.KIND[p["picks"][1]["dish_id"]]]["ingredients"] for p in r["plans"])
+
+for bad in ({"name": "Neha", "diet": "veg"}, {**neha, "allergens": "dairy"}):  # missing or malformed
     try:
         plan(bad)
     except ValueError:
