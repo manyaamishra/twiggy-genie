@@ -60,13 +60,16 @@
   #find .in:focus-within { border-color:var(--green); }
   #find input { flex:1; background:none; border:0; outline:0; min-height:52px; }
   #find input::placeholder { color:var(--muted); }
-  #cartbar { flex:none; min-width:72px; padding:4px 10px; border-radius:16px; background:#0a4229; color:#fff; font-size:15px; font-weight:600; display:grid; place-items:center; align-content:center; line-height:1.15; }
-  #cartbar svg { width:20px; height:20px; }
+  .cartfab { position:absolute; right:16px; bottom:98px; z-index:4; min-height:56px; padding:6px 18px 6px 14px; border-radius:99px; border:2px solid #fff; background:var(--btn); color:#fff; font-weight:600; line-height:1.15; text-align:left; display:flex; align-items:center; gap:10px; box-shadow:0 6px 20px #000a; }
+  .cartfab span { display:block; }
+  .chatting .cartfab { bottom:176px; } .chatting:has(#chips:not(.hidden)) .cartfab { bottom:238px; } .chatting #log { padding-bottom:76px; }
+  dialog > .cartfab { bottom:calc(18px + env(safe-area-inset-bottom)); } dialog:has(> .buy) > .cartfab { bottom:calc(84px + env(safe-area-inset-bottom)); }
+  dialog:has(> .cartfab) .page { padding-bottom:100px; }
   main { flex:1; overflow-y:auto; padding:0 20px 90px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
   nav { display:flex; background:var(--card); border-top:1px solid var(--line); padding:8px 8px calc(12px + env(safe-area-inset-bottom)); flex:none; }
   nav button { flex:1; min-height:58px; line-height:1.3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:15px; white-space:nowrap; color:var(--muted); border-radius:12px; }
   nav .on { color:var(--green); font-weight:600; }
-  #ring { position:absolute; right:18px; bottom:98px; min-height:54px; padding:6px 20px 6px 10px; border-radius:99px; border:2px solid #fff; background:#160f22; color:#fff; font-size:17px; font-weight:600; display:flex; align-items:center; gap:10px; box-shadow:0 6px 20px #000a; z-index:3; }
+  #ring { position:absolute; left:16px; bottom:98px; min-height:54px; padding:6px 20px 6px 10px; border-radius:99px; border:2px solid #fff; background:#160f22; color:#fff; font-size:17px; font-weight:600; display:flex; align-items:center; gap:10px; box-shadow:0 6px 20px #000a; z-index:3; }
   .askbox { margin-top:18px; border:1px solid #6c4a86; border-radius:24px; padding:18px; background:radial-gradient(110% 130% at 100% 0,#4a1c4f,#0000 65%),#17111f; }
   .askbox h2 { font-size:22px; font-weight:600; } .askbox form { display:flex; gap:10px; margin:12px 0 8px; } .askbox .field { background:var(--bg); min-height:50px; }
   .askbox .try { min-height:44px; text-align:left; color:#e3c9ff; font-size:16px; } .askbox .try b { font-weight:500; text-decoration:underline; text-underline-offset:3px; }
@@ -163,7 +166,7 @@
   .order { border:1px solid var(--line); background:var(--card); border-radius:20px; padding:16px; margin-bottom:14px; }
   .steps { display:flex; gap:4px; margin:12px 0 6px; } .steps i { flex:1; height:6px; border-radius:3px; background:var(--line); } .steps .done { background:var(--green); }
   .narrow { max-width:640px; margin:auto; padding-top:8px; }
-  #toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%); background:#fff; color:#111; padding:12px 18px; border-radius:14px; width:max-content; max-width:min(440px,90vw); z-index:9; }
+  #toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%); margin-bottom:72px; background:#fff; color:#111; padding:12px 18px; border-radius:14px; width:max-content; max-width:min(440px,90vw); z-index:9; }
   @media (hover:hover) { .head .arrows { display:flex; } }
   @media (min-width:800px) { .bigs { grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); } .big .pic { height:240px; } .wine { margin-inline:0; } .spot { width:280px; } }
   @media (prefers-reduced-motion:no-preference) { .rail { scroll-behavior:smooth; } }
@@ -200,7 +203,6 @@
     <form id="find" role="search">
       <div class="in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input id="query" type="search" placeholder="Search for dosa" aria-label="Search dishes or restaurants" autocomplete="off" maxlength="100"></div>
-      <button id="cartbar" type="button"></button>
     </form>
   </header>
   <main>
@@ -218,6 +220,7 @@
     <div id="orders" class="narrow hidden"></div>
     <div id="profile" class="narrow hidden"></div>
   </main>
+  <button id="cartbar" class="cartfab" type="button"></button>
   <button id="ring" type="button"><i></i>Ask Genie</button>
   <nav id="nav" aria-label="Main"></nav>
 </section>
@@ -356,6 +359,7 @@ function go(v) {
   const search = view === "home" || view === "menu";
   $("#find").classList.toggle("hidden", !search);
   $("#ring").classList.toggle("hidden", !search);
+  $("#app").classList.toggle("chatting", view === "genie");
   $("#new-chat").classList.toggle("hidden", view !== "genie");
   $("main").scrollTop = 0;
   if (view === "orders") guard(renderOrders)();
@@ -394,14 +398,17 @@ function stepper(d) {
 function setCart(c) {
   cart = c;
   document.querySelectorAll(".step[data-dish]").forEach(s => s.draw?.());
-  const n = c.items.reduce((s, i) => s + i.quantity, 0);
-  $("#cartbar").replaceChildren(icon("cart"), el("span", "", n ? n + (n === 1 ? " item" : " items") : "Cart"), n ? el("span", "", rupees(c.total)) : "");
-  $("#cartbar").setAttribute("aria-label", "View cart: " + n + (n === 1 ? " item, " : " items, ") + rupees(c.total));
+  document.querySelectorAll(".cartfab").forEach(drawFab);
+}
+function drawFab(b) {
+  const c = cart, n = c.items.reduce((s, i) => s + i.quantity, 0);
+  b.replaceChildren(icon("cart"), el("span", "", n ? n + (n === 1 ? " item" : " items") : "Cart", n ? el("span", "", rupees(c.total)) : ""));
+  b.setAttribute("aria-label", "View cart: " + n + (n === 1 ? " item, " : " items, ") + rupees(c.total));
 }
 const setQty = guard(async (d, q) => {
   const other = cart.items[0]?.restaurant;
   if (q && other && d.restaurant !== other) {
-    const { close, page } = popup();
+    const { close, page } = popup(null, false);
     page.className = "page flat";
     page.append(el("h1", "", "Start a new cart?"), el("p", "", "Your cart has food from " + other + ". Adding " + d.name + " from " + d.restaurant + " will clear it."),
       el("div", "actions", btn("btn main", "Clear and add", guard(async () => {
@@ -433,8 +440,9 @@ function portionBox() {
   check();
   return box;
 }
-$("#cartbar").onclick = () => {
-  const { dialog, page } = popup();
+$("#cartbar").onclick = openCart;
+function openCart() {
+  const { dialog, page } = popup(null, false);
   page.className = "page flat";
   const draw = () => {
     page.replaceChildren(el("h1", "", "Your cart"));
@@ -452,13 +460,14 @@ $("#cartbar").onclick = () => {
   const old = setCart;  // redraw while this pop-up is open
   setCart = c => { old(c); draw(); };
   dialog.addEventListener("close", () => { setCart = old; });
-};
+}
 
 /* ---------- pop-up pages ---------- */
-function popup(extra) {
+function popup(extra, withCart = true) {  // a pop-up covers the page, so it carries its own cart button
   const dialog = el("dialog"), page = el("div", "page"), scroll = el("div", "scroll", page);
   const close = () => dialog.close();
-  dialog.append(el("div", "bar", btn("round", icon("back"), close, "Back"), extra), scroll);
+  dialog.append(el("div", "bar", btn("round", icon("back"), close, "Back"), extra || ""), scroll);
+  if (withCart) { const b = btn("cartfab", "", openCart); drawFab(b); dialog.append(b); }
   dialog.addEventListener("close", () => { if (dialog.contains($("#toast"))) document.body.append($("#toast")); dialog.remove(); });
   document.body.append(dialog); dialog.showModal();
   return { dialog, page, scroll, close };
@@ -728,7 +737,7 @@ function confirmCard(p) {
       const track = btn("btn", "Track order", () => { document.querySelectorAll("dialog").forEach(d => d.close()); go("orders"); });
       const done = el("div", "box confirm", el("div", "title", "Order placed"), el("p", "muted", "Order " + o.order_id + " · " + rupees(o.total)), el("div", "actions", track));
       const open = card.closest("dialog");
-      if (open) { open.close(); go("orders"); toast("Order placed"); } else card.replaceWith(done);
+      if (open) { document.querySelectorAll("dialog").forEach(d => d.close()); go("orders"); toast("Order placed"); } else card.replaceWith(done);
       refresh().catch(() => {});
     } catch (err) {
       msg.textContent = err.message;
