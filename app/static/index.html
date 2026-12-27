@@ -153,6 +153,7 @@
   .chips { display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px; scrollbar-width:none; } .chips button { flex:none; min-height:44px; padding:8px 14px; border-radius:14px; background:var(--tint); color:var(--green); font-size:15px; }
   #ask { display:flex; gap:8px; } #mic.on { background:#b42318; }
   .box { align-self:flex-start; width:min(400px,100%); border:1px solid var(--line); background:var(--card); border-radius:20px; padding:14px 16px; } .box.confirm { border:2px solid var(--green); } .box .title { font-weight:600; font-size:17px; }
+  .box.portions { width:100%; margin:12px 0; display:grid; gap:10px; } .box.portions p { margin:0; }
   .row { display:flex; justify-content:space-between; gap:12px; padding:4px 0; } .row span:last-child { text-align:right; } .row.total { border-top:1px solid var(--line); margin:6px 0; padding-top:9px; font-weight:600; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
   details { font-size:16px; border-top:1px solid var(--line); padding:8px 0; } summary { cursor:pointer; color:var(--muted); } pre { margin:4px 0; white-space:pre-wrap; word-break:break-word; background:var(--card); padding:8px; border-radius:8px; font-size:13px; max-height:140px; overflow:auto; }
@@ -410,6 +411,27 @@ const setQty = guard(async (d, q) => {
   }
   setCart(await api("/api/cart", { body: { dish_id: d.dish_id, quantity: q } }));
 });
+const party = { people: 2, sharing: true };  // remembered while the page is open
+function portionBox() {
+  const box = el("div", "box portions"), text = el("p"), count = el("span"), share = el("input"); let run = 0;
+  const check = async () => {
+    const mine = ++run;
+    count.textContent = party.people;
+    let r;
+    try { r = await api("/api/cart/portions?people=" + party.people + "&sharing=" + party.sharing); } catch (e) { r = { message: e.message, basis: "" }; }
+    if (mine !== run) return;
+    text.className = r.verdict === "about_right" ? "teal" : r.verdict ? "warn" : "error";
+    text.textContent = r.message; basis.textContent = r.basis;
+  };
+  const basis = el("div", "muted"), change = by => () => { party.people = Math.min(50, Math.max(1, party.people + by)); check(); };
+  share.type = "checkbox"; share.checked = party.sharing; share.onchange = () => { party.sharing = share.checked; check(); };
+  box.append(el("div", "title", "Is this the right amount?"),
+    el("div", "between", el("span", "", "People eating"), el("span", "step", btn("", "−", change(-1), "One person fewer"), count, btn("", "+", change(1), "One person more"))),
+    el("div", "picks", el("label", "", share, el("span", "", "Sharing dishes"))), text, basis);
+  text.setAttribute("aria-live", "polite");
+  check();
+  return box;
+}
 $("#cartbar").onclick = () => {
   const { dialog, page } = popup();
   page.className = "page flat";
@@ -421,6 +443,7 @@ $("#cartbar").onclick = () => {
       page.append(el("div", "line", el("b", "", mark(i.veg_type), i.name, el("div", "muted", rupees(i.price * i.quantity))), stepper(i)));
     }
     page.append(el("div", "row total", el("span", "", "Total"), el("span", "", rupees(cart.total))));
+    page.append(portionBox());
     const go = btn("btn main wide", "Review order", guard(async () => { const p = await api("/api/orders/preview", { body: {} }); go.replaceWith(confirmCard(p)); }));
     page.append(go);
   };
