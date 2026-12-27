@@ -32,12 +32,13 @@ Open http://127.0.0.1:8000 and sign up. The microphone button needs Chrome or Ed
 ## What keeps you safe
 
 - **Diet and allergies:** unsafe dishes are left out of searches and menus, and refused by the cart.
+- **Other allergies:** pick Other to type your own, such as garlic. These are matched against each dish's typical ingredients. If we can't check one, the app says so before you order.
 - **Only you can order in the web app:** Genie has no tool that places an order. You tap Yes on the order card.
 - **Changed carts:** a confirmation works once, expires after 5 minutes, and stops working if the cart changes.
 - **Large orders:** anything over ₹2,000 needs a second confirmation.
 - **Group orders:** your restrictions come from your profile. Your friends' come from what you type, so read the "Checked for" box before ordering.
 
-Dish data is made up. Do not rely on it for a real allergy.
+Dish data is made up, and descriptions, ingredients and nutrition are estimates for a typical recipe. Do not rely on any of it for a real allergy.
 
 ## How it fits together
 
@@ -49,7 +50,8 @@ Dish data is made up. Do not rely on it for a real allergy.
 | `app/rest.py` | REST API and web page routes |
 | `app/main.py` | MCP server, and the app's entry point |
 | `app/static/index.html` | The web page |
-| `data/` | Restaurants and dishes |
+| `app/static/photos/` | Dish photos and their credits |
+| `data/` | Restaurants, dishes, and `dish_info.json` with descriptions, ingredients and nutrition |
 
 Other AI apps can connect to the MCP server at `/mcp` with an `Authorization: Bearer <token>` header. Unlike the web chat, it does have a `place_order` tool, which needs a valid confirmation id. The connected app is responsible for asking you first.
 
@@ -75,3 +77,7 @@ python run_tests.py
 This uses a temporary server and database. It needs no AI key and leaves your own data alone.
 
 The test-account route `/api/eval/token` is off unless `ALLOW_TEST_USERS=1`. Never set that online.
+
+## Credits
+
+Photos are from Wikimedia Commons and show similar dishes. Each author, licence and source is in `app/static/photos/credits.json` and linked on the dish page. The layout is inspired by Phenomenon Studio's GourmetGrove design on Dribbble.
